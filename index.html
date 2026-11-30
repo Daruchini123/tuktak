@@ -2930,16 +2930,20 @@
               return;
             }
 
-            // Check cloud database first so emails stay unique across all devices
+            // Cloud database is the source of truth when online (prevents stale pre-Supabase localStorage lockouts)
             let cloudExisting = null;
+            let cloudChecked = false;
             try {
               cloudExisting = await sbFetchUser(emailKey);
+              cloudChecked = true;
             } catch (cloudErr) {
               console.warn('Cloud check skipped (offline?):', cloudErr);
             }
 
             const localUsers = getUsersList();
-            if (cloudExisting || localUsers.some(function (u) { return u.emailKey === emailKey; })) {
+            const existsInCloud = cloudChecked && Boolean(cloudExisting);
+            const existsLocallyOnlyOffline = !cloudChecked && localUsers.some(function (u) { return u.emailKey === emailKey; });
+            if (existsInCloud || existsLocallyOnlyOffline) {
               showAuthError('An account with that email already exists. Try Log In.');
               return;
             }
@@ -3243,21 +3247,23 @@
 
         const mergedMap = {};
 
-        // Seed with local cache first
-        getUsersList().forEach(function (u) {
-          const stats = getUserExpenseStats(u.id);
-          mergedMap[u.emailKey] = {
-            email: u.email,
-            emailKey: u.emailKey,
-            name: u.name,
-            createdAt: u.createdAt,
-            lastActiveAt: u.lastActiveAt || u.createdAt,
-            expenseCount: stats.count,
-            totalSpent: stats.total,
-            resetRequested: Boolean(u.resetRequested),
-            adminResetCode: u.adminResetCode || null
-          };
-        });
+        // Seed with local cache only if cloud hasn't connected yet
+        if (!state.cloud.connected) {
+          getUsersList().forEach(function (u) {
+            const stats = getUserExpenseStats(u.id);
+            mergedMap[u.emailKey] = {
+              email: u.email,
+              emailKey: u.emailKey,
+              name: u.name,
+              createdAt: u.createdAt,
+              lastActiveAt: u.lastActiveAt || u.createdAt,
+              expenseCount: stats.count,
+              totalSpent: stats.total,
+              resetRequested: Boolean(u.resetRequested),
+              adminResetCode: u.adminResetCode || null
+            };
+          });
+        }
 
         // Overlay live cloud rows from Supabase
         (state.cloud.adminUsers || []).forEach(function (ru) {
