@@ -2584,8 +2584,21 @@
       async function hydrateCurrentUserFromCloud() {
         if (!state.currentUser || !state.currentUser.email) return;
         try {
-          const remote = await sbFetchUser(state.currentUser.email.toLowerCase());
-          if (!remote) return;
+          const emailKey = state.currentUser.email.toLowerCase();
+          const remote = await sbFetchUser(emailKey);
+          if (!remote) {
+            // Stale pre-Supabase session or account deleted in cloud — sign out cleanly
+            saveSession(null);
+            state.currentUser = null;
+            const remaining = getUsersList().filter(function (u) { return u.emailKey !== emailKey; });
+            saveUsersList(remaining);
+            loadProfileData();
+            applyTheme(state.settings.theme);
+            syncSettingsForm();
+            renderAll();
+            showToast('Session cleared — please Sign Up into the cloud database');
+            return;
+          }
           if (Array.isArray(remote.expenses)) {
             state.expenses = remote.expenses.map(sanitizeExpense).filter(Boolean);
             const keys = getDataKeys();
