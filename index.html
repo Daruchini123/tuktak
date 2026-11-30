@@ -11,6 +11,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="TukTak" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <meta name="theme-color" content="#0F0F0D" id="meta-theme-color" />
   <meta name="description" content="Fast, offline-ready personal expense tracker with account login, password recovery, admin dashboard, and Google Drive backup." />
 
@@ -2069,6 +2072,32 @@
           </div>
         </div>
 
+        <!-- Install TukTak App Card (Settings) -->
+        <div id="settings-install-card" class="card">
+          <div id="install-card-uninstalled">
+            <div class="card-header" style="margin-bottom: 12px;">
+              <div>
+                <h2 class="card-title">Install TukTak</h2>
+                <p id="install-card-sub" class="card-subtitle">Get full-screen, offline access on Android, iOS, Windows, Mac, or Linux.</p>
+              </div>
+            </div>
+            <button type="button" id="btn-settings-install" class="btn-primary" style="padding: 11px 14px; font-size: 0.88rem;">
+              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+              Install TukTak
+            </button>
+          </div>
+
+          <div id="install-card-installed" class="hidden">
+            <div class="card-header" style="margin-bottom: 0;">
+              <div>
+                <h2 class="card-title">App installed</h2>
+                <p class="card-subtitle">Running in standalone mode — works offline and stays up to date automatically.</p>
+              </div>
+              <span class="badge badge-ok">Ready</span>
+            </div>
+          </div>
+        </div>
+
         <!-- 1-Tap Device Backup & Restore Card -->
         <div class="card">
           <div class="card-header" style="margin-bottom: 12px;">
@@ -2643,6 +2672,32 @@
       <div class="modal-actions" style="justify-content: center;">
         <button type="button" class="btn-secondary" style="flex: 1;" data-close-modal="modal-calc-clear">Cancel</button>
         <button type="button" id="confirm-calc-clear-btn" class="btn-danger" style="flex: 1;">Clear</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Install TukTak App Modal (First-Time Users & Manual Instructions) -->
+  <div id="modal-install" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-install-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h3 id="modal-install-title" class="modal-title">Install TukTak</h3>
+          <p class="card-subtitle" style="margin-top: 2px;">Fast, full-screen, and works offline</p>
+        </div>
+        <button type="button" class="icon-btn" id="btn-close-install-x" aria-label="Close">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <p id="install-modal-desc" class="card-subtitle" style="line-height: 1.5; color: var(--text-secondary);">
+        Add TukTak to your home screen or desktop so it opens like a native app without browser bars.
+      </p>
+
+      <div id="install-modal-steps" class="setup-box hidden" style="margin-top: 12px; font-size: 13px; line-height: 1.55; color: var(--text);"></div>
+
+      <div class="modal-actions" style="margin-top: 18px;">
+        <button type="button" id="btn-install-dismiss" class="btn-secondary" style="flex: 1;">Not now</button>
+        <button type="button" id="btn-install-confirm" class="btn-primary" style="flex: 1;">Install TukTak</button>
       </div>
     </div>
   </div>
@@ -6519,26 +6574,159 @@
         });
       }
 
-      function attachInlineManifest() {
+      function registerServiceWorker() {
         try {
-          const manifest = {
-            name: 'TukTak — Daily Income & Expense Ledger',
-            short_name: 'TukTak',
-            display: 'standalone',
-            background_color: '#0F0F0D',
-            theme_color: '#0F0F0D',
-            start_url: './'
-          };
-          const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-          const link = document.createElement('link');
-          link.rel = 'manifest';
-          link.href = URL.createObjectURL(blob);
-          document.head.appendChild(link);
+          if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+            navigator.serviceWorker.register('./sw.js').catch(function () {});
+          }
         } catch (err) {}
       }
 
+      /* ---------------- Cross-Platform Install Prompt & Settings State ---------------- */
+      const STORAGE_INSTALL_SEEN = 'tuktak_install_prompt_seen_v1';
+      let deferredInstallPrompt = null;
+      let appInstalledFlag = false;
+
+      function isRunningAsInstalledApp() {
+        if (appInstalledFlag) return true;
+        try {
+          if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return true;
+          if (window.matchMedia && window.matchMedia('(display-mode: fullscreen)').matches) return true;
+        } catch (e) {}
+        if (window.navigator && window.navigator.standalone === true) return true;
+        if (typeof navigator !== 'undefined' && /; wv\)/i.test(navigator.userAgent || '')) return true;
+        return false;
+      }
+
+      function isIosDevice() {
+        const ua = (navigator.userAgent || '').toLowerCase();
+        return /iphone|ipad|ipod/.test(ua) || (ua.includes('mac') && 'ontouchend' in document);
+      }
+
+      function isMacSafari() {
+        const ua = (navigator.userAgent || '').toLowerCase();
+        return ua.includes('mac') && ua.includes('safari') && !ua.includes('chrome') && !ua.includes('crios') && !ua.includes('edg');
+      }
+
+      function syncInstallUI() {
+        const uninst = document.getElementById('install-card-uninstalled');
+        const inst = document.getElementById('install-card-installed');
+        if (!uninst || !inst) return;
+        const installed = isRunningAsInstalledApp();
+        uninst.classList.toggle('hidden', installed);
+        inst.classList.toggle('hidden', !installed);
+      }
+
+      function markInstallPromptSeen() {
+        try { localStorage.setItem(STORAGE_INSTALL_SEEN, '1'); } catch (e) {}
+      }
+
+      function openInstallModal() {
+        const stepsEl = document.getElementById('install-modal-steps');
+        const confirmBtn = document.getElementById('btn-install-confirm');
+        const dismissBtn = document.getElementById('btn-install-dismiss');
+
+        if (deferredInstallPrompt) {
+          stepsEl.classList.add('hidden');
+          confirmBtn.classList.remove('hidden');
+          dismissBtn.textContent = 'Not now';
+        } else if (isIosDevice()) {
+          stepsEl.innerHTML = '<strong>On iPhone / iPad (Safari):</strong><br>1. Tap the <strong>Share</strong> icon at the bottom of Safari.<br>2. Tap <strong>Add to Home Screen</strong>, then <strong>Add</strong>.';
+          stepsEl.classList.remove('hidden');
+          confirmBtn.classList.add('hidden');
+          dismissBtn.textContent = 'Got it';
+        } else if (isMacSafari()) {
+          stepsEl.innerHTML = '<strong>On Mac (Safari):</strong><br>Click <strong>File &rarr; Add to Dock</strong> in the top menu bar.';
+          stepsEl.classList.remove('hidden');
+          confirmBtn.classList.add('hidden');
+          dismissBtn.textContent = 'Got it';
+        } else {
+          stepsEl.innerHTML = '<strong>To install on this device:</strong><br>Open your browser menu (&vellip;) and choose <strong>Install app</strong> or <strong>Install TukTak</strong> (on desktop, click the install icon in the address bar).';
+          stepsEl.classList.remove('hidden');
+          confirmBtn.classList.add('hidden');
+          dismissBtn.textContent = 'Got it';
+        }
+        openModal('modal-install');
+      }
+
+      async function triggerNativeInstall() {
+        markInstallPromptSeen();
+        if (!deferredInstallPrompt) {
+          openInstallModal();
+          return;
+        }
+        const promptEvent = deferredInstallPrompt;
+        deferredInstallPrompt = null;
+        try {
+          promptEvent.prompt();
+          const choice = await promptEvent.userChoice;
+          closeModal('modal-install');
+          if (choice && choice.outcome === 'accepted') {
+            appInstalledFlag = true;
+            syncInstallUI();
+            showToast('TukTak installed!');
+          }
+        } catch (err) {
+          closeModal('modal-install');
+        }
+      }
+
+      function initInstallExperience() {
+        syncInstallUI();
+
+        window.addEventListener('beforeinstallprompt', function (e) {
+          e.preventDefault();
+          deferredInstallPrompt = e;
+          syncInstallUI();
+        });
+
+        window.addEventListener('appinstalled', function () {
+          appInstalledFlag = true;
+          deferredInstallPrompt = null;
+          markInstallPromptSeen();
+          closeModal('modal-install');
+          syncInstallUI();
+          showToast('TukTak installed!');
+        });
+
+        const settingsBtn = document.getElementById('btn-settings-install');
+        if (settingsBtn) {
+          settingsBtn.addEventListener('click', function () {
+            if (deferredInstallPrompt) {
+              triggerNativeInstall();
+            } else {
+              openInstallModal();
+            }
+          });
+        }
+
+        const confirmBtn = document.getElementById('btn-install-confirm');
+        if (confirmBtn) confirmBtn.addEventListener('click', triggerNativeInstall);
+
+        function dismissInstallModal() {
+          markInstallPromptSeen();
+          closeModal('modal-install');
+        }
+        const dismissBtn = document.getElementById('btn-install-dismiss');
+        const closeXBtn = document.getElementById('btn-close-install-x');
+        if (dismissBtn) dismissBtn.addEventListener('click', dismissInstallModal);
+        if (closeXBtn) closeXBtn.addEventListener('click', dismissInstallModal);
+
+        // First-time user popup (skip if already installed, inside APK WebView, or already dismissed)
+        let seen = false;
+        try { seen = localStorage.getItem(STORAGE_INSTALL_SEEN) === '1'; } catch (e) {}
+        if (!seen && !isRunningAsInstalledApp()) {
+          setTimeout(function () {
+            if (isRunningAsInstalledApp()) return;
+            const anyOpen = document.querySelector('.modal-backdrop.open, .sheet-backdrop.open');
+            if (!anyOpen) openInstallModal();
+          }, 1500);
+        }
+      }
+
       window.addEventListener('DOMContentLoaded', function () {
-        attachInlineManifest();
+        registerServiceWorker();
+        initInstallExperience();
         state.currentUser = loadSessionUser();
         loadProfileData();
         applyTheme(state.settings.theme);
