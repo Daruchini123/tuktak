@@ -11,80 +11,95 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="SpendFlow" />
-  <meta name="theme-color" content="#0b0f19" id="meta-theme-color" />
-  <meta name="description" content="Fast, offline-ready personal expense tracker for daily, weekly, and monthly spending." />
+  <meta name="theme-color" content="#070a12" id="meta-theme-color" />
+  <meta name="description" content="Fast, offline-ready personal expense tracker with account login, password recovery, admin dashboard, and Google Drive backup." />
 
-  <!-- Inline SVG Data-URI Favicon & Touch Icon (Zero external files needed) -->
+  <!-- Inline SVG Data-URI Favicon & Touch Icon -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%236366f1'/%3E%3Cstop offset='100%25' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='28' fill='url(%23g)'/%3E%3Crect x='26' y='38' width='76' height='54' rx='12' fill='none' stroke='%23ffffff' stroke-width='7'/%3E%3Cpath d='M26 54h76' stroke='%23ffffff' stroke-width='7'/%3E%3Ccircle cx='82' cy='72' r='6' fill='%23ffffff'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%236366f1'/%3E%3Cstop offset='100%25' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23g)'/%3E%3Crect x='38' y='54' width='104' height='74' rx='16' fill='none' stroke='%23ffffff' stroke-width='10'/%3E%3Cpath d='M38 76h104' stroke='%23ffffff' stroke-width='10'/%3E%3Ccircle cx='114' cy='101' r='8' fill='%23ffffff'/%3E%3C/svg%3E" />
 
   <style>
     /* =====================================================================
-       1. DESIGN TOKENS & THEME VARIABLES (Dark Default + Light Mode)
+       1. DESIGN TOKENS & THEME VARIABLES (Elevated Glassmorphic Fintech UI)
        ===================================================================== */
     :root {
       --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 
-      /* Shared Brand & Semantic Colors */
+      /* Brand & Semantic Colors */
       --accent: #6366f1;
       --accent-2: #8b5cf6;
+      --accent-3: #3b82f6;
       --accent-soft: rgba(99, 102, 241, 0.16);
-      --accent-border: rgba(99, 102, 241, 0.45);
+      --accent-border: rgba(129, 140, 248, 0.45);
       --emerald: #10b981;
-      --emerald-soft: rgba(16, 185, 129, 0.15);
+      --emerald-soft: rgba(16, 185, 129, 0.14);
       --amber: #f59e0b;
       --amber-soft: rgba(245, 158, 11, 0.16);
       --rose: #f43f5e;
-      --rose-soft: rgba(244, 63, 94, 0.15);
+      --rose-soft: rgba(244, 63, 94, 0.14);
+      --sky: #38bdf8;
+      --sky-soft: rgba(56, 189, 248, 0.14);
+      --gold: #fbbf24;
+      --gold-soft: rgba(251, 191, 36, 0.16);
 
       /* Radii & Spacing */
       --radius-sm: 10px;
-      --radius-md: 14px;
-      --radius-lg: 20px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
       --nav-height: 68px;
-      --header-height: 60px;
+      --header-height: 62px;
 
       /* Dark Mode Palette (Default) */
-      --bg: #090d16;
-      --bg-elevated: #111827;
-      --surface: #141c2f;
-      --surface-hover: #1b253d;
-      --input-bg: #0c1220;
+      --bg: #070a12;
+      --bg-elevated: #0f1524;
+      --surface: rgba(18, 25, 43, 0.86);
+      --surface-solid: #12192b;
+      --surface-hover: rgba(30, 41, 68, 0.9);
+      --input-bg: rgba(9, 14, 26, 0.82);
       --border: rgba(255, 255, 255, 0.08);
-      --border-strong: rgba(255, 255, 255, 0.15);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
       --text: #f8fafc;
       --text-secondary: #94a3b8;
       --text-muted: #64748b;
-      --glass: rgba(11, 15, 25, 0.84);
-      --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.28);
-      --shadow-modal: 0 24px 60px rgba(0, 0, 0, 0.55);
+      --glass: rgba(7, 10, 18, 0.82);
+      --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.34), var(--inner-highlight);
+      --shadow-modal: 0 28px 70px rgba(0, 0, 0, 0.62);
       --track-bg: rgba(255, 255, 255, 0.08);
       --toast-bg: #f8fafc;
       --toast-text: #0f172a;
+      --mesh-a: rgba(99, 102, 241, 0.16);
+      --mesh-b: rgba(139, 92, 246, 0.13);
+      --mesh-c: rgba(16, 185, 129, 0.08);
     }
 
     [data-theme="light"] {
-      --bg: #f3f6fb;
+      --bg: #eef2f9;
       --bg-elevated: #ffffff;
-      --surface: #ffffff;
+      --surface: rgba(255, 255, 255, 0.92);
+      --surface-solid: #ffffff;
       --surface-hover: #f1f5f9;
       --input-bg: #f8fafc;
       --border: rgba(15, 23, 42, 0.08);
       --border-strong: rgba(15, 23, 42, 0.15);
+      --inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9);
       --text: #0f172a;
       --text-secondary: #475569;
       --text-muted: #64748b;
-      --glass: rgba(255, 255, 255, 0.88);
-      --shadow-card: 0 6px 20px rgba(15, 23, 42, 0.05);
-      --shadow-modal: 0 20px 50px rgba(15, 23, 42, 0.22);
+      --glass: rgba(255, 255, 255, 0.85);
+      --shadow-card: 0 10px 28px rgba(15, 23, 42, 0.06), var(--inner-highlight);
+      --shadow-modal: 0 24px 60px rgba(15, 23, 42, 0.22);
       --track-bg: #e2e8f0;
       --toast-bg: #0f172a;
       --toast-text: #ffffff;
       --accent-soft: rgba(99, 102, 241, 0.1);
+      --mesh-a: rgba(99, 102, 241, 0.11);
+      --mesh-b: rgba(139, 92, 246, 0.09);
+      --mesh-c: rgba(16, 185, 129, 0.07);
     }
 
     /* =====================================================================
-       2. RESET & BASE LAYOUT
+       2. RESET, AMBIENT MESH & BASE LAYOUT
        ===================================================================== */
     *, *::before, *::after {
       box-sizing: border-box;
@@ -105,8 +120,21 @@
       min-height: 100dvh;
       background-color: var(--bg);
       color: var(--text);
-      transition: background-color 0.2s ease, color 0.2s ease;
+      transition: background-color 0.22s ease, color 0.22s ease;
       overflow-x: hidden;
+      position: relative;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(620px circle at 12% -6%, var(--mesh-a), transparent 60%),
+        radial-gradient(540px circle at 92% 4%, var(--mesh-b), transparent 58%),
+        radial-gradient(480px circle at 50% 96%, var(--mesh-c), transparent 62%);
     }
 
     button, input, select {
@@ -118,6 +146,11 @@
       cursor: pointer;
       border: none;
       background: none;
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
     }
 
     .tabular-nums {
@@ -134,63 +167,67 @@
     }
 
     /* =====================================================================
-       3. HEADER & NAVIGATION (Mobile Bottom Tabs + Desktop Top Tabs)
+       3. HEADER & NAVIGATION
        ===================================================================== */
     .app-header {
       position: sticky;
       top: 0;
       z-index: 30;
       background: var(--glass);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
       border-bottom: 1px solid var(--border);
       padding-top: env(safe-area-inset-top, 0px);
     }
 
     .header-inner {
-      max-width: 960px;
+      max-width: 980px;
       margin: 0 auto;
       height: var(--header-height);
-      padding: 0 16px;
+      padding: 0 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
     }
 
     .brand {
       display: flex;
       align-items: center;
       gap: 10px;
+      min-width: 0;
     }
 
     .brand-icon {
-      width: 36px;
-      height: 36px;
-      border-radius: 11px;
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
       display: flex;
       align-items: center;
       justify-content: center;
       color: #fff;
-      box-shadow: 0 6px 16px rgba(99, 102, 241, 0.35);
+      box-shadow: 0 8px 20px rgba(99, 102, 241, 0.38);
       flex-shrink: 0;
     }
 
     .brand-title {
-      font-size: 1.05rem;
+      font-size: 1.06rem;
       font-weight: 800;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.025em;
       line-height: 1.1;
     }
 
     .brand-sub {
-      font-size: 0.7rem;
+      font-size: 0.69rem;
       color: var(--text-muted);
       display: flex;
       align-items: center;
       gap: 5px;
       margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .status-dot {
@@ -199,22 +236,111 @@
       border-radius: 50%;
       background: var(--emerald);
       display: inline-block;
+      flex-shrink: 0;
     }
 
-    /* Desktop Nav Pills (hidden on mobile) */
+    .status-dot.syncing {
+      background: var(--amber);
+      animation: pulseDot 1s infinite;
+    }
+
+    .status-dot.drive {
+      background: var(--sky);
+    }
+
+    .status-dot.admin {
+      background: var(--gold);
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .account-pill {
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.18s ease;
+      max-width: 155px;
+    }
+
+    .account-pill:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .account-pill:active {
+      transform: scale(0.97);
+    }
+
+    .account-pill.connected {
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+    }
+
+    .account-pill.is-admin {
+      border-color: rgba(251, 191, 36, 0.45);
+      background: var(--gold-soft);
+      color: var(--gold);
+    }
+
+    .account-avatar-badge {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .account-pill.is-admin .account-avatar-badge {
+      background: linear-gradient(135deg, #f59e0b, #fbbf24);
+      color: #0f172a;
+    }
+
+    .account-pill-label {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Desktop Nav Pills */
     .desktop-nav {
       display: none;
       align-items: center;
       gap: 4px;
       padding: 4px;
-      border-radius: 12px;
+      border-radius: 14px;
       background: var(--surface);
       border: 1px solid var(--border);
+      box-shadow: var(--inner-highlight);
     }
 
     .desktop-nav-btn {
       padding: 7px 14px;
-      border-radius: 9px;
+      border-radius: 10px;
       font-size: 0.82rem;
       font-weight: 600;
       color: var(--text-secondary);
@@ -229,27 +355,29 @@
     }
 
     .desktop-nav-btn.active {
-      background: var(--accent);
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
       color: #fff;
-      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.36);
     }
 
     .icon-btn {
       width: 38px;
       height: 38px;
-      border-radius: 11px;
+      border-radius: 12px;
       background: var(--surface);
       border: 1px solid var(--border);
       color: var(--text-secondary);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      transition: background 0.18s ease, color 0.18s ease, transform 0.1s ease;
+      transition: all 0.18s ease;
+      flex-shrink: 0;
     }
 
     .icon-btn:hover {
       background: var(--surface-hover);
       color: var(--text);
+      border-color: var(--border-strong);
     }
 
     .icon-btn:active {
@@ -264,8 +392,8 @@
       bottom: 0;
       z-index: 40;
       background: var(--glass);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
       border-top: 1px solid var(--border);
       padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
       display: grid;
@@ -304,15 +432,14 @@
 
     /* Main App Container */
     .app-main {
-      max-width: 960px;
+      max-width: 980px;
       margin: 0 auto;
-      padding: 16px 14px calc(var(--nav-height) + 28px + env(safe-area-inset-bottom, 0px));
+      padding: 18px 14px calc(var(--nav-height) + 28px + env(safe-area-inset-bottom, 0px));
     }
 
-    /* Tab Panels */
     .tab-panel {
       display: none;
-      animation: fadeSlide 0.2s ease;
+      animation: fadeSlide 0.22s ease;
     }
 
     .tab-panel.active {
@@ -320,7 +447,7 @@
     }
 
     @keyframes fadeSlide {
-      from { opacity: 0; transform: translateY(6px); }
+      from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
@@ -329,9 +456,11 @@
        ===================================================================== */
     .card {
       background: var(--surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 18px;
+      padding: 20px;
       box-shadow: var(--shadow-card);
     }
 
@@ -350,18 +479,18 @@
     }
 
     .card-title {
-      font-size: 0.98rem;
-      font-weight: 700;
-      letter-spacing: -0.01em;
+      font-size: 1rem;
+      font-weight: 750;
+      letter-spacing: -0.015em;
     }
 
     .card-subtitle {
       font-size: 0.76rem;
       color: var(--text-muted);
       margin-top: 2px;
+      line-height: 1.45;
     }
 
-    /* Summary Grid (Day / Week / Month) */
     .summary-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -370,13 +499,34 @@
 
     .summary-card {
       background: var(--surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 13px 12px;
+      padding: 15px 14px;
       box-shadow: var(--shadow-card);
-      transition: transform 0.15s ease, border-color 0.2s ease;
+      transition: transform 0.16s ease, border-color 0.2s ease;
       position: relative;
       overflow: hidden;
+    }
+
+    .summary-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2.5px;
+      opacity: 0.85;
+    }
+
+    #card-today::after { background: linear-gradient(90deg, var(--emerald), transparent); }
+    #card-week::after { background: linear-gradient(90deg, var(--accent), transparent); }
+    #card-month::after { background: linear-gradient(90deg, var(--accent-2), transparent); }
+
+    .summary-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
     }
 
     .summary-card.pulse {
@@ -393,7 +543,7 @@
       font-size: 0.68rem;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.07em;
       color: var(--text-muted);
       display: flex;
       align-items: center;
@@ -407,27 +557,26 @@
     }
 
     .summary-value {
-      font-size: clamp(1.05rem, 3.8vw, 1.5rem);
+      font-size: clamp(1.1rem, 3.8vw, 1.62rem);
       font-weight: 800;
-      letter-spacing: -0.02em;
-      margin-top: 6px;
-      line-height: 1.15;
+      letter-spacing: -0.025em;
+      margin-top: 7px;
+      line-height: 1.12;
       word-break: break-word;
     }
 
     .summary-meta {
       font-size: 0.7rem;
       color: var(--text-muted);
-      margin-top: 4px;
+      margin-top: 5px;
     }
 
-    /* Budget Progress Card */
     .budget-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 11px;
     }
 
     .budget-title-wrap {
@@ -440,23 +589,29 @@
     .badge {
       display: inline-flex;
       align-items: center;
-      padding: 3px 9px;
+      gap: 5px;
+      padding: 3px 10px;
       border-radius: 999px;
       font-size: 0.72rem;
       font-weight: 700;
+      flex-shrink: 0;
     }
 
     .badge-ok { background: var(--emerald-soft); color: var(--emerald); }
     .badge-warn { background: var(--amber-soft); color: var(--amber); }
     .badge-danger { background: var(--rose-soft); color: var(--rose); }
     .badge-neutral { background: var(--track-bg); color: var(--text-secondary); }
+    .badge-sky { background: var(--sky-soft); color: var(--sky); }
+    .badge-gold { background: var(--gold-soft); color: var(--gold); border: 1px solid rgba(251, 191, 36, 0.35); }
 
     .text-btn {
       font-size: 0.76rem;
       font-weight: 600;
       color: var(--accent);
-      padding: 4px 6px;
-      border-radius: 6px;
+      padding: 4px 7px;
+      border-radius: 7px;
+      flex-shrink: 0;
+      transition: background 0.15s ease;
     }
 
     .text-btn:hover {
@@ -497,7 +652,7 @@
     }
 
     /* =====================================================================
-       5. QUICK ADD EXPENSE FORM
+       5. QUICK ADD EXPENSE FORM & BUTTONS
        ===================================================================== */
     .form-group {
       margin-bottom: 14px;
@@ -505,10 +660,10 @@
 
     .form-label {
       display: block;
-      font-size: 0.72rem;
+      font-size: 0.71rem;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.065em;
       color: var(--text-muted);
       margin-bottom: 7px;
     }
@@ -522,7 +677,7 @@
     .currency-prefix {
       position: absolute;
       left: 16px;
-      font-size: 1.7rem;
+      font-size: 1.75rem;
       font-weight: 800;
       color: var(--text-muted);
       pointer-events: none;
@@ -531,10 +686,10 @@
 
     .amount-input {
       width: 100%;
-      padding: 15px 16px 15px 48px;
-      font-size: 2rem;
+      padding: 16px 16px 16px 48px;
+      font-size: 2.05rem;
       font-weight: 800;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.025em;
       border-radius: var(--radius-md);
       background: var(--input-bg);
       border: 1.5px solid var(--border-strong);
@@ -545,15 +700,14 @@
 
     .amount-input::placeholder {
       color: var(--text-muted);
-      opacity: 0.45;
+      opacity: 0.4;
     }
 
     .amount-input:focus {
       border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-soft);
+      box-shadow: 0 0 0 3.5px var(--accent-soft);
     }
 
-    /* Quick Amount Chips + Clear */
     .quick-amounts {
       display: flex;
       flex-wrap: wrap;
@@ -562,14 +716,14 @@
     }
 
     .quick-chip {
-      padding: 7px 11px;
-      border-radius: 10px;
+      padding: 8px 11px;
+      border-radius: 11px;
       background: var(--input-bg);
       border: 1px solid var(--border);
       font-size: 0.78rem;
       font-weight: 700;
       color: var(--text-secondary);
-      transition: all 0.14s ease;
+      transition: all 0.15s ease;
       flex: 1 0 auto;
       text-align: center;
     }
@@ -583,7 +737,7 @@
 
     .quick-chip.clear-chip {
       color: var(--rose);
-      border-color: rgba(244, 63, 94, 0.22);
+      border-color: rgba(244, 63, 94, 0.24);
     }
 
     .quick-chip.clear-chip:hover {
@@ -592,7 +746,6 @@
       color: var(--rose);
     }
 
-    /* Category Grid */
     .category-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -603,28 +756,29 @@
       display: flex;
       align-items: center;
       gap: 9px;
-      padding: 10px 11px;
-      border-radius: 12px;
+      padding: 10px 12px;
+      border-radius: 13px;
       background: var(--input-bg);
       border: 1.5px solid var(--border);
       text-align: left;
-      transition: all 0.15s ease;
+      transition: all 0.16s ease;
       min-width: 0;
     }
 
     .cat-chip:hover {
       background: var(--surface-hover);
+      transform: translateY(-1px);
     }
 
     .cat-chip.selected {
       background: var(--accent-soft);
       border-color: var(--accent);
-      box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.18);
+      box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
     }
 
     .cat-icon {
-      width: 30px;
-      height: 30px;
+      width: 31px;
+      height: 31px;
       border-radius: 9px;
       display: flex;
       align-items: center;
@@ -634,13 +788,12 @@
 
     .cat-name {
       font-size: 0.79rem;
-      font-weight: 600;
+      font-weight: 650;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    /* Standard Inputs */
     .two-col {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -664,25 +817,24 @@
       box-shadow: 0 0 0 3px var(--accent-soft);
     }
 
-    /* Primary & Secondary Buttons */
     .btn-primary {
       width: 100%;
       padding: 14px 18px;
       border-radius: 14px;
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
       color: #ffffff;
-      font-size: 0.96rem;
+      font-size: 0.95rem;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      box-shadow: 0 10px 24px rgba(99, 102, 241, 0.34);
+      box-shadow: 0 10px 26px rgba(99, 102, 241, 0.36);
       transition: transform 0.14s ease, filter 0.18s ease;
     }
 
     .btn-primary:hover {
-      filter: brightness(1.07);
+      filter: brightness(1.08);
     }
 
     .btn-primary:active {
@@ -691,7 +843,7 @@
 
     .btn-secondary {
       padding: 10px 14px;
-      border-radius: 11px;
+      border-radius: 12px;
       background: var(--input-bg);
       border: 1px solid var(--border-strong);
       color: var(--text);
@@ -701,7 +853,7 @@
       align-items: center;
       justify-content: center;
       gap: 7px;
-      transition: background 0.15s ease;
+      transition: background 0.15s ease, border-color 0.15s ease;
     }
 
     .btn-secondary:hover {
@@ -710,7 +862,7 @@
 
     .btn-danger {
       padding: 10px 14px;
-      border-radius: 11px;
+      border-radius: 12px;
       background: var(--rose);
       color: #fff;
       font-size: 0.84rem;
@@ -723,9 +875,9 @@
 
     .btn-danger-outline {
       padding: 10px 14px;
-      border-radius: 11px;
+      border-radius: 12px;
       background: var(--rose-soft);
-      border: 1px solid rgba(244, 63, 94, 0.3);
+      border: 1px solid rgba(244, 63, 94, 0.32);
       color: var(--rose);
       font-size: 0.84rem;
       font-weight: 700;
@@ -743,7 +895,7 @@
       grid-template-columns: repeat(4, 1fr);
       gap: 4px;
       padding: 4px;
-      border-radius: 12px;
+      border-radius: 13px;
       background: var(--input-bg);
       border: 1px solid var(--border);
       margin-bottom: 18px;
@@ -760,9 +912,9 @@
     }
 
     .period-pill.active {
-      background: var(--accent);
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
       color: #ffffff;
-      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.28);
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
     }
 
     .breakdown-layout {
@@ -799,7 +951,7 @@
     .donut-segment:hover,
     .donut-segment.active {
       stroke-width: 31;
-      filter: drop-shadow(0 0 6px rgba(0, 0, 0, 0.25));
+      filter: drop-shadow(0 0 8px rgba(0, 0, 0, 0.28));
     }
 
     .donut-segment.dimmed {
@@ -853,8 +1005,8 @@
     }
 
     .bar-row {
-      padding: 8px 10px;
-      border-radius: 12px;
+      padding: 9px 11px;
+      border-radius: 13px;
       border: 1px solid transparent;
       cursor: pointer;
       transition: background 0.15s ease, border-color 0.15s ease;
@@ -900,9 +1052,7 @@
       flex-shrink: 0;
     }
 
-    .bar-amt {
-      font-weight: 700;
-    }
+    .bar-amt { font-weight: 700; }
 
     .bar-pct {
       font-size: 0.74rem;
@@ -926,7 +1076,7 @@
     }
 
     /* =====================================================================
-       7. TRANSACTION HISTORY (GROUPED BY DATE)
+       7. TRANSACTION HISTORY
        ===================================================================== */
     .filter-bar {
       display: grid;
@@ -956,9 +1106,7 @@
       margin-bottom: 16px;
     }
 
-    .date-group:last-child {
-      margin-bottom: 0;
-    }
+    .date-group:last-child { margin-bottom: 0; }
 
     .date-group-header {
       display: flex;
@@ -974,9 +1122,7 @@
       letter-spacing: 0.05em;
     }
 
-    .date-group-total {
-      color: var(--text-secondary);
-    }
+    .date-group-total { color: var(--text-secondary); }
 
     .tx-list {
       display: flex;
@@ -989,15 +1135,16 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 11px 12px;
+      padding: 11px 13px;
       border-radius: 14px;
       background: var(--input-bg);
       border: 1px solid var(--border);
-      transition: border-color 0.15s ease;
+      transition: border-color 0.15s ease, transform 0.14s ease;
     }
 
     .tx-item:hover {
       border-color: var(--border-strong);
+      transform: translateY(-1px);
     }
 
     .tx-left {
@@ -1017,13 +1164,11 @@
       flex-shrink: 0;
     }
 
-    .tx-info {
-      min-width: 0;
-    }
+    .tx-info { min-width: 0; }
 
     .tx-title {
       font-size: 0.88rem;
-      font-weight: 600;
+      font-weight: 650;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -1062,20 +1207,12 @@
       transition: background 0.15s ease, color 0.15s ease;
     }
 
-    .tx-action-btn.edit-btn:hover {
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
+    .tx-action-btn.edit-btn:hover { background: var(--accent-soft); color: var(--accent); }
+    .tx-action-btn.del-btn:hover { background: var(--rose-soft); color: var(--rose); }
 
-    .tx-action-btn.del-btn:hover {
-      background: var(--rose-soft);
-      color: var(--rose);
-    }
-
-    /* Empty State */
     .empty-state {
       text-align: center;
-      padding: 36px 16px;
+      padding: 34px 16px;
       color: var(--text-muted);
     }
 
@@ -1104,8 +1241,242 @@
     }
 
     /* =====================================================================
-       8. SETTINGS PANEL & DATA SAFETY
+       8. SETTINGS: ACCOUNT, ADMIN CONSOLE & EASY DRIVE BACKUP
        ===================================================================== */
+    .account-card {
+      border-color: var(--accent-border);
+      background: linear-gradient(180deg, rgba(99, 102, 241, 0.09), var(--surface) 60%);
+    }
+
+    .admin-card {
+      border-color: rgba(251, 191, 36, 0.42);
+      background: linear-gradient(180deg, rgba(251, 191, 36, 0.09), var(--surface) 55%);
+    }
+
+    .admin-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .admin-stat-box {
+      padding: 11px 10px;
+      border-radius: 12px;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .admin-stat-num {
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+
+    .admin-stat-lbl {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .admin-user-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 14px;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .admin-user-row.has-reset {
+      border-color: rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.07);
+    }
+
+    .admin-user-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .profile-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 14px;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .profile-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .profile-avatar-fallback {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      font-weight: 800;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .profile-avatar-fallback.admin-avatar {
+      background: linear-gradient(135deg, #f59e0b, #fbbf24);
+      color: #0f172a;
+    }
+
+    .profile-name {
+      font-size: 0.92rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .profile-email {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 12px;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .auth-tab {
+      padding: 9px 10px;
+      border-radius: 9px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-align: center;
+      transition: all 0.16s ease;
+    }
+
+    .auth-tab.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.28);
+    }
+
+    .auth-error {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--rose-soft);
+      border: 1px solid rgba(244, 63, 94, 0.3);
+      color: var(--rose);
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .auth-info {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--emerald-soft);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: var(--emerald);
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+      line-height: 1.45;
+    }
+
+    .code-display-box {
+      padding: 14px;
+      border-radius: 14px;
+      background: var(--input-bg);
+      border: 1.5px dashed var(--accent-border);
+      text-align: center;
+      margin: 12px 0;
+    }
+
+    .code-display-digits {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 1.8rem;
+      font-weight: 800;
+      letter-spacing: 0.22em;
+      color: var(--gold);
+    }
+
+    .drive-actions-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .setup-box {
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 14px;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+    }
+
+    .setup-steps {
+      margin-top: 10px;
+      padding-left: 18px;
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .code-pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--surface-solid);
+      border: 1px solid var(--border-strong);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.72rem;
+      color: var(--text);
+      word-break: break-all;
+    }
+
+    .inline-input-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .inline-input-row .field-input {
+      flex: 1;
+      min-width: 0;
+      font-size: 0.8rem;
+    }
+
     .setting-row {
       display: flex;
       align-items: center;
@@ -1118,18 +1489,9 @@
     .setting-row:first-child { padding-top: 4px; }
     .setting-row:last-child { border-bottom: none; padding-bottom: 4px; }
 
-    .setting-info h4 {
-      font-size: 0.88rem;
-      font-weight: 700;
-    }
+    .setting-info h4 { font-size: 0.88rem; font-weight: 700; }
+    .setting-info p { font-size: 0.74rem; color: var(--text-muted); margin-top: 2px; }
 
-    .setting-info p {
-      font-size: 0.74rem;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    /* Toggle Switch */
     .switch {
       position: relative;
       width: 48px;
@@ -1181,9 +1543,9 @@
       position: fixed;
       inset: 0;
       z-index: 60;
-      background: rgba(5, 8, 15, 0.72);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
+      background: rgba(4, 7, 14, 0.76);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -1202,13 +1564,15 @@
 
     .modal-card {
       width: 100%;
-      max-width: 420px;
-      background: var(--surface);
+      max-width: 430px;
+      background: var(--surface-solid);
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-lg);
-      padding: 20px;
+      padding: 22px;
       box-shadow: var(--shadow-modal);
       animation: popIn 0.18s ease;
+      max-height: 92dvh;
+      overflow-y: auto;
     }
 
     @keyframes popIn {
@@ -1223,10 +1587,7 @@
       margin-bottom: 16px;
     }
 
-    .modal-title {
-      font-size: 1rem;
-      font-weight: 800;
-    }
+    .modal-title { font-size: 1.02rem; font-weight: 800; }
 
     .modal-actions {
       display: flex;
@@ -1253,7 +1614,7 @@
       border-radius: 999px;
       font-size: 0.84rem;
       font-weight: 700;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.32);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.34);
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s ease, transform 0.2s ease;
@@ -1274,7 +1635,7 @@
     @media (min-width: 640px) {
       .app-main { padding: 22px 20px calc(var(--nav-height) + 32px); }
       .card { padding: 22px; }
-      .summary-card { padding: 16px 18px; }
+      .summary-card { padding: 17px 18px; }
       .category-grid { grid-template-columns: repeat(4, 1fr); }
       .filter-bar { grid-template-columns: 1fr 200px; }
       .breakdown-layout { grid-template-columns: 220px 1fr; }
@@ -1311,9 +1672,12 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a2.25 2.25 0 00-2.25-2.25H15a3 3 0 11-6 0H5.25A2.25 2.25 0 003 12m18 0v6a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 18v-6m18 0V9M3 12V9m18 0a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 9m18 0V6a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 6v3" />
           </svg>
         </div>
-        <div>
+        <div style="min-width: 0;">
           <div class="brand-title">SpendFlow</div>
-          <div class="brand-sub"><span class="status-dot"></span><span>Offline Ready • Local Storage</span></div>
+          <div class="brand-sub">
+            <span id="header-status-dot" class="status-dot"></span>
+            <span id="header-status-text">Offline Ready • Guest Mode</span>
+          </div>
         </div>
       </div>
 
@@ -1337,15 +1701,25 @@
         </button>
       </nav>
 
-      <!-- Quick Theme Toggle Button -->
-      <button type="button" id="header-theme-btn" class="icon-btn" aria-label="Toggle Dark or Light Mode">
-        <svg id="theme-icon-sun" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
-        </svg>
-        <svg id="theme-icon-moon" class="hidden" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
-        </svg>
-      </button>
+      <!-- Header Right Controls -->
+      <div class="header-actions">
+        <button type="button" id="header-account-btn" class="account-pill" aria-label="Account Login and Signup">
+          <svg id="header-user-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/>
+          </svg>
+          <span id="header-avatar-badge" class="account-avatar-badge hidden">U</span>
+          <span id="header-account-label" class="account-pill-label">Log in</span>
+        </button>
+
+        <button type="button" id="header-theme-btn" class="icon-btn" aria-label="Toggle Dark or Light Mode">
+          <svg id="theme-icon-sun" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+          </svg>
+          <svg id="theme-icon-moon" class="hidden" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+          </svg>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -1354,7 +1728,7 @@
        ======================================================================= -->
   <main class="app-main">
 
-    <!-- LIVE SUMMARY DASHBOARD (Always visible on Add & Overview for instant check) -->
+    <!-- LIVE SUMMARY DASHBOARD -->
     <section id="live-summary-section" class="section-stack" style="margin-bottom: 16px;" aria-label="Live Spending Totals">
       <div class="summary-grid">
         <div class="summary-card" id="card-today">
@@ -1386,10 +1760,10 @@
       </div>
 
       <!-- Monthly Budget Progress Bar -->
-      <div class="card" style="padding: 15px 16px;">
+      <div class="card" style="padding: 15px 18px;">
         <div class="budget-top">
           <div class="budget-title-wrap">
-            <span style="font-size: 0.84rem; font-weight: 700;">Monthly Budget</span>
+            <span style="font-size: 0.85rem; font-weight: 700;">Monthly Budget</span>
             <span id="budget-badge" class="badge badge-ok tabular-nums">0% used</span>
           </div>
           <button type="button" id="jump-budget-btn" class="text-btn">Edit Target</button>
@@ -1413,12 +1787,11 @@
           <div class="card-header">
             <div>
               <h2 class="card-title">Quick Add Expense</h2>
-              <p class="card-subtitle">Tap an amount & category to log instantly</p>
+              <p class="card-subtitle">Tap an amount &amp; category to log instantly</p>
             </div>
           </div>
 
           <form id="add-expense-form" novalidate>
-            <!-- Amount Input -->
             <div class="form-group">
               <label for="input-amount" class="form-label">Amount</label>
               <div class="amount-input-wrap">
@@ -1445,13 +1818,11 @@
               </div>
             </div>
 
-            <!-- Category Chips -->
             <div class="form-group">
               <label class="form-label">Category</label>
               <div id="category-chips" class="category-grid"></div>
             </div>
 
-            <!-- Note & Date -->
             <div class="two-col form-group">
               <div>
                 <label for="input-note" class="form-label">Note (Optional)</label>
@@ -1472,7 +1843,6 @@
           </form>
         </div>
 
-        <!-- Recent Today Preview Card -->
         <div class="card" style="margin-top: 14px;" id="recent-today-card">
           <div class="card-header">
             <div>
@@ -1501,7 +1871,6 @@
           </div>
         </div>
 
-        <!-- Timeframe Filter Pills -->
         <div class="period-pills" role="tablist" aria-label="Breakdown Timeframe">
           <button type="button" class="period-pill" data-period="today">Today</button>
           <button type="button" class="period-pill" data-period="week">This Week</button>
@@ -1509,7 +1878,6 @@
           <button type="button" class="period-pill" data-period="all">All Time</button>
         </div>
 
-        <!-- Chart + Category Progress Bars -->
         <div id="overview-content" class="breakdown-layout">
           <div class="chart-wrap">
             <svg id="donut-svg" class="donut-svg" viewBox="0 0 200 200" role="img" aria-label="Category spending doughnut chart"></svg>
@@ -1523,7 +1891,6 @@
           <div id="category-bars" class="bars-list"></div>
         </div>
 
-        <!-- Empty State -->
         <div id="overview-empty" class="empty-state hidden">
           <div class="empty-icon">
             <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
@@ -1553,7 +1920,6 @@
           </button>
         </div>
 
-        <!-- Search & Category Filter -->
         <div class="filter-bar">
           <div class="search-wrap">
             <svg class="search-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1564,10 +1930,8 @@
           <select id="history-cat-filter" class="field-select" aria-label="Filter by category"></select>
         </div>
 
-        <!-- Grouped History Container -->
         <div id="history-groups"></div>
 
-        <!-- Empty State -->
         <div id="history-empty" class="empty-state hidden">
           <div class="empty-icon">
             <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
@@ -1581,16 +1945,134 @@
     </section>
 
     <!-- =====================================================================
-         TAB 4: SETTINGS & DATA SAFETY
+         TAB 4: SETTINGS, ADMIN CONSOLE, ACCOUNT & EASY DRIVE BACKUP
          ===================================================================== -->
     <section id="panel-settings" class="tab-panel" aria-label="Settings and Data Backup">
       <div class="section-stack">
+
+        <!-- OWNER / ADMIN CONSOLE (Unlocked ONLY when logged in as mubassir257@gmail.com) -->
+        <div id="admin-console-card" class="card admin-card hidden">
+          <div class="card-header" style="margin-bottom: 12px;">
+            <div>
+              <h2 class="card-title" style="display: flex; align-items: center; gap: 7px;">
+                <svg width="18" height="18" fill="none" stroke="var(--gold)" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/></svg>
+                Admin Console
+              </h2>
+              <p class="card-subtitle">Owner access for <span class="code-pill">mubassir257@gmail.com</span> — monitor users &amp; recover forgotten passwords</p>
+            </div>
+            <span class="badge badge-gold">Owner</span>
+          </div>
+
+          <div class="admin-stats">
+            <div class="admin-stat-box">
+              <div id="admin-stat-users" class="admin-stat-num tabular-nums">0</div>
+              <div class="admin-stat-lbl">Users</div>
+            </div>
+            <div class="admin-stat-box">
+              <div id="admin-stat-active" class="admin-stat-num tabular-nums" style="color: var(--emerald);">0</div>
+              <div class="admin-stat-lbl">Active Today</div>
+            </div>
+            <div class="admin-stat-box">
+              <div id="admin-stat-resets" class="admin-stat-num tabular-nums" style="color: var(--amber);">0</div>
+              <div class="admin-stat-lbl">Reset Requests</div>
+            </div>
+          </div>
+
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px;">
+            <span class="form-label" style="margin-bottom: 0;">Registered Users</span>
+            <span class="card-subtitle" style="margin-top: 0;">Tap Recover to issue a 6-digit code</span>
+          </div>
+
+          <div id="admin-users-list" class="tx-list"></div>
+          <div id="admin-users-empty" class="empty-state hidden" style="padding: 18px 10px;">
+            <p class="empty-desc">No other users registered yet.</p>
+          </div>
+        </div>
+
+        <!-- User Account Card -->
+        <div class="card account-card">
+          <div class="card-header" style="margin-bottom: 12px;">
+            <div>
+              <h2 class="card-title">Your Account</h2>
+              <p class="card-subtitle">Instant signup, login &amp; password recovery — sign in as <span class="code-pill">mubassir257@gmail.com</span> for Admin controls</p>
+            </div>
+            <span id="acct-status-badge" class="badge badge-neutral">Guest</span>
+          </div>
+
+          <!-- Logged-Out View -->
+          <div id="acct-logged-out-view">
+            <div class="two-col">
+              <button type="button" id="btn-open-login" class="btn-primary" style="padding: 11px 14px; font-size: 0.88rem;">Log In</button>
+              <button type="button" id="btn-open-signup" class="btn-secondary" style="padding: 11px 14px;">Create Account</button>
+            </div>
+          </div>
+
+          <!-- Logged-In View -->
+          <div id="acct-logged-in-view" class="hidden">
+            <div class="profile-box" style="margin-bottom: 0;">
+              <div class="profile-left">
+                <div id="acct-avatar-initials" class="profile-avatar-fallback">U</div>
+                <div style="min-width: 0;">
+                  <div id="acct-user-name" class="profile-name">User</div>
+                  <div id="acct-user-email" class="profile-email">user@example.com</div>
+                </div>
+              </div>
+              <div style="display: flex; gap: 6px; flex-shrink: 0;">
+                <button type="button" id="btn-switch-acct" class="btn-secondary" style="padding: 8px 11px; font-size: 0.76rem;">Switch</button>
+                <button type="button" id="btn-logout" class="btn-danger-outline" style="padding: 8px 11px; font-size: 0.76rem;">Log Out</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 1-Tap Device Backup & Restore Card -->
+        <div class="card">
+          <div class="card-header" style="margin-bottom: 12px;">
+            <div>
+              <h2 class="card-title">Backup &amp; Restore</h2>
+              <p class="card-subtitle">Save a backup file straight to your device storage and recover your expenses anytime — zero setup needed.</p>
+            </div>
+            <span id="backup-status-badge" class="badge badge-neutral">Not backed up</span>
+          </div>
+
+          <div class="profile-box" style="margin-bottom: 14px;">
+            <div class="profile-left">
+              <div class="cat-icon" style="width: 40px; height: 40px; border-radius: 11px; background: var(--emerald-soft); color: var(--emerald);">
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 6.375c0 2.278-3.694 4.125-8.25 4.125S3.75 8.653 3.75 6.375m16.5 0c0-2.278-3.694-4.125-8.25-4.125S3.75 4.097 3.75 6.375m16.5 0v11.25c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125V6.375m16.5 0v3.75m-16.5-3.75v3.75m16.5 0v3.75C20.25 16.153 16.556 18 12 18s-8.25-1.847-8.25-4.125v-3.75m16.5 0c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125"/></svg>
+              </div>
+              <div style="min-width: 0;">
+                <div id="backup-summary-title" class="profile-name">0 expenses saved locally</div>
+                <div id="backup-last-time" class="profile-email">No backup file created yet</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="drive-actions-grid" style="margin-top: 0;">
+            <button type="button" id="btn-export-json" class="btn-primary" style="padding: 12px 14px; font-size: 0.88rem;">
+              <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+              Create Backup File
+            </button>
+            <button type="button" id="btn-import-json" class="btn-secondary" style="padding: 12px 14px;">
+              <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
+              Restore from File
+            </button>
+          </div>
+
+          <div style="margin-top: 10px;">
+            <button type="button" id="btn-export-csv" class="btn-secondary" style="width: 100%; padding: 10px 12px; font-size: 0.82rem;">
+              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
+              Export CSV (Excel)
+            </button>
+          </div>
+          <input type="file" id="json-file-input" accept="application/json,.json" class="hidden" />
+        </div>
+
         <!-- Preferences Card -->
         <div class="card">
           <div class="card-header">
             <div>
               <h2 class="card-title">Preferences</h2>
-              <p class="card-subtitle">Saved automatically on this device</p>
+              <p class="card-subtitle">Saved automatically for your active profile</p>
             </div>
           </div>
 
@@ -1629,40 +2111,22 @@
           </form>
         </div>
 
-        <!-- Backup & Restore Card -->
-        <div class="card">
-          <div class="card-header" style="margin-bottom: 6px;">
-            <div>
-              <h2 class="card-title">Backup & Export</h2>
-              <p class="card-subtitle">Your data lives privately in your phone's browser storage. Export a JSON backup occasionally so you never lose it.</p>
-            </div>
-          </div>
-
-          <div class="backup-grid">
-            <button type="button" id="btn-export-csv" class="btn-secondary">
-              <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
-              Export CSV
-            </button>
-            <button type="button" id="btn-export-json" class="btn-secondary">
-              <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m.75 12l3 3m0 0l3-3m-3 3v-6m-1.5-9H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
-              Export JSON
-            </button>
-            <button type="button" id="btn-import-json" class="btn-secondary">
-              <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
-              Import JSON
-            </button>
-            <input type="file" id="json-file-input" accept="application/json,.json" class="hidden" />
-          </div>
-        </div>
-
         <!-- Danger Zone -->
         <div class="card danger-zone">
-          <div class="setting-row" style="padding: 0; border: none;">
+          <div class="setting-row" style="padding-top: 0;">
             <div class="setting-info">
-              <h4 style="color: var(--rose);">Clear All Data</h4>
-              <p>Permanently erase all saved expenses from this browser</p>
+              <h4 style="color: var(--rose);">Clear Expenses Only</h4>
+              <p>Erase saved expenses for the current profile while keeping your account and settings</p>
             </div>
-            <button type="button" id="btn-clear-all" class="btn-danger-outline">Clear All</button>
+            <button type="button" id="btn-clear-all" class="btn-danger-outline" style="flex-shrink: 0;">Clear All</button>
+          </div>
+
+          <div class="setting-row" style="padding-bottom: 0; border-bottom: none;">
+            <div class="setting-info">
+              <h4 style="color: var(--rose);">Delete Whole Record from Database</h4>
+              <p id="delete-record-desc">Permanently remove your account, login credentials, expenses, and preferences from this database</p>
+            </div>
+            <button type="button" id="btn-delete-record" class="btn-danger" style="flex-shrink: 0;">Delete Record</button>
           </div>
         </div>
       </div>
@@ -1692,8 +2156,126 @@
   </nav>
 
   <!-- =======================================================================
-       CUSTOM MODALS (No browser alert/confirm)
+       CUSTOM MODALS
        ======================================================================= -->
+
+  <!-- Easy Sign Up / Log In / Forgot Password Modal -->
+  <div id="modal-auth" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-auth-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="modal-auth-title" class="modal-title">SpendFlow Account</h3>
+        <button type="button" class="icon-btn" data-close-modal="modal-auth" aria-label="Close">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div id="auth-mode-tabs" class="auth-tabs" role="tablist">
+        <button type="button" id="auth-tab-login" class="auth-tab active" data-auth-mode="login">Log In</button>
+        <button type="button" id="auth-tab-signup" class="auth-tab" data-auth-mode="signup">Sign Up</button>
+      </div>
+
+      <div id="auth-error-box" class="auth-error hidden"></div>
+      <div id="auth-info-box" class="auth-info hidden"></div>
+
+      <!-- Login / Signup Form -->
+      <form id="auth-form" novalidate>
+        <div id="auth-name-group" class="form-group hidden">
+          <label for="auth-name" class="form-label">Your Name</label>
+          <input id="auth-name" class="field-input" type="text" maxlength="40" placeholder="e.g. Mubassir" autocomplete="name" />
+        </div>
+
+        <div class="form-group">
+          <label for="auth-email" class="form-label">Email Address (Required)</label>
+          <input id="auth-email" class="field-input" type="email" maxlength="80" placeholder="you@gmail.com" autocomplete="email" required />
+        </div>
+
+        <div class="form-group">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 7px;">
+            <label for="auth-password" class="form-label" style="margin-bottom: 0;">Password / PIN (4+ chars)</label>
+            <button type="button" id="btn-forgot-password" class="text-btn" style="padding: 2px 4px; font-size: 0.73rem;">Forgot password?</button>
+          </div>
+          <input id="auth-password" class="field-input" type="password" minlength="4" maxlength="64" placeholder="••••" autocomplete="current-password" required />
+        </div>
+
+        <!-- Clean signup: Admin handles password recovery -->
+
+        <button type="submit" id="auth-submit-btn" class="btn-primary">Log In</button>
+      </form>
+
+      <!-- Forgot Password / Admin Reset Recovery View -->
+      <div id="auth-forgot-view" class="hidden">
+        <div class="form-group">
+          <label for="forgot-email" class="form-label">Account Email Address</label>
+          <div class="inline-input-row" style="margin-top: 0;">
+            <input id="forgot-email" class="field-input" type="email" maxlength="80" placeholder="you@gmail.com" autocomplete="email" />
+            <button type="button" id="btn-forgot-lookup" class="btn-secondary" style="flex-shrink: 0;">Find</button>
+          </div>
+        </div>
+
+        <!-- Step 2: Request Admin Reset OR Enter Admin 6-Digit Reset Code -->
+        <div id="forgot-step-2" class="hidden">
+          <div class="setup-box" style="margin-top: 0; margin-bottom: 14px;">
+            <div class="form-label" style="margin-bottom: 6px;">Step 1 — Ask Admin for Reset</div>
+            <p class="card-subtitle" style="margin-bottom: 10px;">Send a reset request to <span class="code-pill">mubassir257@gmail.com</span>. The admin can either reset your password directly or give you a 6-digit code.</p>
+            <button type="button" id="btn-request-admin-reset" class="btn-primary" style="padding: 11px 14px; font-size: 0.86rem;">Request Account Reset from Admin</button>
+          </div>
+
+          <div class="setup-box" style="margin-top: 0;">
+            <div class="form-label" style="margin-bottom: 8px;">Step 2 — Already have a 6-Digit Admin Code?</div>
+            <div class="form-group" style="margin-bottom: 10px;">
+              <input id="forgot-admin-code" class="field-input tabular-nums" type="text" inputmode="numeric" maxlength="6" placeholder="6-digit code" autocomplete="one-time-code" style="letter-spacing: 0.18em; font-weight: 800; text-align: center; font-size: 1.05rem;" />
+            </div>
+            <div class="form-group" style="margin-bottom: 10px;">
+              <input id="forgot-new-pw" class="field-input" type="password" minlength="4" maxlength="64" placeholder="New password / PIN (4+ chars)" autocomplete="new-password" />
+            </div>
+            <button type="button" id="btn-forgot-reset-submit" class="btn-secondary" style="width: 100%;">Reset Password with Code</button>
+          </div>
+        </div>
+
+        <button type="button" id="btn-back-to-login" class="text-btn" style="width: 100%; margin-top: 12px; padding: 8px;">&larr; Back to Log In</button>
+      </div>
+
+      <p id="auth-hint-text" class="card-subtitle" style="margin-top: 12px; text-align: center;">
+        Works offline immediately. Owner account: <span class="code-pill">mubassir257@gmail.com</span>
+      </p>
+    </div>
+  </div>
+
+  <!-- Admin Reset User Password Modal -->
+  <div id="modal-admin-reset" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-admin-reset-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="modal-admin-reset-title" class="modal-title">Recover User Account</h3>
+        <button type="button" class="icon-btn" data-close-modal="modal-admin-reset" aria-label="Close">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <p id="admin-reset-user-label" class="card-subtitle" style="font-size: 0.84rem; color: var(--text-secondary); margin-bottom: 12px;"></p>
+
+      <!-- One-time 6-digit reset code generator -->
+      <div class="code-display-box">
+        <div class="form-label" style="margin-bottom: 4px;">One-Time Admin Reset Code</div>
+        <div id="admin-reset-code-digits" class="code-display-digits">------</div>
+        <div style="display: flex; justify-content: center; gap: 8px; margin-top: 10px;">
+          <button type="button" id="btn-gen-reset-code" class="btn-secondary" style="padding: 7px 12px; font-size: 0.78rem;">Generate Code</button>
+          <button type="button" id="btn-copy-reset-code" class="btn-secondary" style="padding: 7px 12px; font-size: 0.78rem;">Copy Code</button>
+        </div>
+      </div>
+
+      <form id="admin-direct-reset-form" style="margin-top: 14px;">
+        <input type="hidden" id="admin-reset-uid" />
+        <div class="form-group">
+          <label for="admin-new-pw" class="form-label">Or Set New Password Directly</label>
+          <input id="admin-new-pw" class="field-input" type="text" minlength="4" maxlength="64" placeholder="Enter temporary password (4+ chars)" autocomplete="off" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" data-close-modal="modal-admin-reset">Close</button>
+          <button type="submit" class="btn-primary">Set Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- Edit Expense Modal -->
   <div id="modal-edit" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-edit-title">
@@ -1745,7 +2327,7 @@
     </div>
   </div>
 
-  <!-- Import JSON Strategy Modal (Merge vs Replace) -->
+  <!-- Import / Restore Backup Modal (Merge vs Replace) -->
   <div id="modal-import" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-import-title">
     <div class="modal-card">
       <div class="modal-head">
@@ -1769,11 +2351,28 @@
       <div class="empty-icon" style="background: var(--rose-soft); border-color: rgba(244,63,94,0.3); color: var(--rose);">
         <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/></svg>
       </div>
-      <h3 id="modal-clear-title" class="modal-title">Erase All Expenses?</h3>
-      <p class="card-subtitle" style="margin-top: 6px; line-height: 1.45;">All saved expenses on this device will be permanently removed. Export a JSON backup first if you want a copy.</p>
+      <h3 id="modal-clear-title" class="modal-title">Erase Local Expenses?</h3>
+      <p class="card-subtitle" style="margin-top: 6px; line-height: 1.45;">All saved expenses for this profile in your browser will be removed. Your Google Drive backup will remain untouched.</p>
       <div class="modal-actions" style="justify-content: center;">
         <button type="button" class="btn-secondary" style="flex: 1;" data-close-modal="modal-clear-all">Cancel</button>
         <button type="button" id="confirm-clear-all-btn" class="btn-danger" style="flex: 1;">Erase Everything</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Whole Account & Record Confirmation Modal -->
+  <div id="modal-delete-record" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-delete-record-title">
+    <div class="modal-card" style="text-align: center;">
+      <div class="empty-icon" style="background: var(--rose-soft); border-color: rgba(244,63,94,0.3); color: var(--rose);">
+        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M22 10.5h-6m-2.25-4.125a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zM4 19.235v-.11a6.375 6.375 0 0112.75 0v.109A12.318 12.318 0 0110.374 21c-2.331 0-4.512-.645-6.374-1.766z"/></svg>
+      </div>
+      <h3 id="modal-delete-record-title" class="modal-title">Delete Your Whole Record?</h3>
+      <p id="modal-delete-record-desc" class="card-subtitle" style="margin-top: 6px; line-height: 1.45;">
+        This will permanently delete your account, login credentials, all expenses, and saved settings from the database. Create a backup file first if you want to keep a copy.
+      </p>
+      <div class="modal-actions" style="justify-content: center;">
+        <button type="button" class="btn-secondary" style="flex: 1;" data-close-modal="modal-delete-record">Cancel</button>
+        <button type="button" id="confirm-delete-record-btn" class="btn-danger" style="flex: 1;">Delete Permanently</button>
       </div>
     </div>
   </div>
@@ -1789,10 +2388,16 @@
       'use strict';
 
       /* -------------------------------------------------------------------
-         1. STORAGE KEYS & CATEGORY DEFINITIONS
+         1. CONFIG, ADMIN IDENTITY & CATEGORY DEFINITIONS
          ------------------------------------------------------------------- */
-      const STORAGE_EXPENSES = 'spendflow_expenses_v1';
-      const STORAGE_SETTINGS = 'spendflow_settings_v1';
+      const ADMIN_EMAIL = 'mubassir257@gmail.com';
+
+      const BACKUP_FILE_PREFIX = 'spendflow-backup';
+
+      const STORAGE_USERS = 'spendflow_users_v1';
+      const STORAGE_SESSION = 'spendflow_session_v1';
+      const STORAGE_LEGACY_EXPENSES = 'spendflow_expenses_v1';
+      const STORAGE_LEGACY_SETTINGS = 'spendflow_settings_v1';
 
       const CATEGORIES = [
         {
@@ -1860,11 +2465,17 @@
          2. APPLICATION STATE
          ------------------------------------------------------------------- */
       const state = {
+        currentUser: null,
+        authMode: 'login', // 'login' | 'signup' | 'forgot'
+        forgotTargetEmailKey: null,
         expenses: [],
         settings: {
           currency: '৳',
           monthlyBudget: 15000,
           theme: 'dark'
+        },
+        backupMeta: {
+          lastBackupAt: null
         },
         activeTab: 'add',
         selectedCategory: 'food',
@@ -1879,11 +2490,126 @@
       let toastTimer = null;
 
       /* -------------------------------------------------------------------
-         3. LOCAL STORAGE PERSISTENCE (With Safe Error Handling)
+         3. ACCOUNT, PASSWORD RECOVERY & ADMIN ENGINE
          ------------------------------------------------------------------- */
-      function loadState() {
+      const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+      function isValidEmail(str) {
+        return EMAIL_RE.test(String(str || '').trim());
+      }
+
+      function isAdminUser(user) {
+        return Boolean(user && String(user.email || '').trim().toLowerCase() === ADMIN_EMAIL);
+      }
+
+      function getUsersList() {
         try {
-          const rawSettings = localStorage.getItem(STORAGE_SETTINGS);
+          const raw = localStorage.getItem(STORAGE_USERS);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (err) {
+          return [];
+        }
+      }
+
+      function saveUsersList(users) {
+        try {
+          localStorage.setItem(STORAGE_USERS, JSON.stringify(users));
+        } catch (err) {
+          console.warn('Could not save users:', err);
+        }
+      }
+
+      function saveSession(userId) {
+        try {
+          if (userId) localStorage.setItem(STORAGE_SESSION, userId);
+          else localStorage.removeItem(STORAGE_SESSION);
+        } catch (err) {}
+      }
+
+      function loadSessionUser() {
+        try {
+          const uid = localStorage.getItem(STORAGE_SESSION);
+          if (!uid) return null;
+          const users = getUsersList();
+          const match = users.find(function (u) { return u.id === uid; });
+          if (match) {
+            match.lastActiveAt = Date.now();
+            saveUsersList(users);
+            return { id: match.id, name: match.name, email: match.email };
+          }
+          return null;
+        } catch (err) {
+          return null;
+        }
+      }
+
+      async function hashSecret(str) {
+        try {
+          if (window.crypto && window.crypto.subtle) {
+            const buf = new TextEncoder().encode('sf_v1_' + str);
+            const hashBuf = await window.crypto.subtle.digest('SHA-256', buf);
+            return Array.from(new Uint8Array(hashBuf))
+              .map(function (b) { return b.toString(16).padStart(2, '0'); })
+              .join('');
+          }
+        } catch (e) {}
+        let h = 5381;
+        const s = 'sf_v1_' + str;
+        for (let i = 0; i < s.length; i++) {
+          h = ((h << 5) + h) ^ s.charCodeAt(i);
+        }
+        return 'fb_' + (h >>> 0).toString(16);
+      }
+
+      function getDataKeysForId(uid) {
+        if (uid) {
+          const p = 'spendflow_u_' + uid + '_';
+          return {
+            expenses: p + 'expenses',
+            settings: p + 'settings',
+            drive: p + 'drive'
+          };
+        }
+        return {
+          expenses: STORAGE_LEGACY_EXPENSES,
+          settings: STORAGE_LEGACY_SETTINGS,
+          drive: 'spendflow_drive_v2'
+        };
+      }
+
+      function getDataKeys() {
+        return getDataKeysForId(state.currentUser && state.currentUser.id ? state.currentUser.id : null);
+      }
+
+      function getUserExpenseStats(uid) {
+        try {
+          const keys = getDataKeysForId(uid);
+          const raw = localStorage.getItem(keys.expenses);
+          const arr = raw ? JSON.parse(raw) : [];
+          if (!Array.isArray(arr)) return { count: 0, total: 0 };
+          let total = 0;
+          arr.forEach(function (e) { total += Number(e.amount) || 0; });
+          return { count: arr.length, total: total };
+        } catch (err) {
+          return { count: 0, total: 0 };
+        }
+      }
+
+      function loadProfileData() {
+        const keys = getDataKeys();
+        state.expenses = [];
+        state.settings = {
+          currency: '৳',
+          monthlyBudget: 15000,
+          theme: 'dark'
+        };
+        state.backupMeta = {
+          lastBackupAt: null
+        };
+
+        try {
+          const rawSettings = localStorage.getItem(keys.settings);
           if (rawSettings) {
             const parsed = JSON.parse(rawSettings);
             if (parsed && typeof parsed === 'object') {
@@ -1892,38 +2618,63 @@
               state.settings.theme = parsed.theme === 'light' ? 'light' : 'dark';
             }
           }
-        } catch (err) {
-          console.warn('Could not load settings from localStorage:', err);
-        }
+        } catch (err) {}
 
         try {
-          const rawExpenses = localStorage.getItem(STORAGE_EXPENSES);
+          const rawExpenses = localStorage.getItem(keys.expenses);
           if (rawExpenses) {
             const parsed = JSON.parse(rawExpenses);
             if (Array.isArray(parsed)) {
               state.expenses = parsed.map(sanitizeExpense).filter(Boolean);
             }
           }
-        } catch (err) {
-          console.warn('Could not load expenses from localStorage:', err);
+        } catch (err) {}
+
+        try {
+          const rawMeta = localStorage.getItem(keys.drive);
+          if (rawMeta) {
+            const parsed = JSON.parse(rawMeta);
+            if (parsed && typeof parsed === 'object' && typeof parsed.lastBackupAt === 'string') {
+              state.backupMeta.lastBackupAt = parsed.lastBackupAt;
+            }
+          }
+        } catch (err) {}
+      }
+
+      function touchCurrentUserActivity() {
+        if (!state.currentUser) return;
+        const users = getUsersList();
+        const u = users.find(function (item) { return item.id === state.currentUser.id; });
+        if (u) {
+          u.lastActiveAt = Date.now();
+          saveUsersList(users);
         }
       }
 
       function saveExpenses() {
+        const keys = getDataKeys();
         try {
-          localStorage.setItem(STORAGE_EXPENSES, JSON.stringify(state.expenses));
+          localStorage.setItem(keys.expenses, JSON.stringify(state.expenses));
         } catch (err) {
-          console.error('Failed saving expenses:', err);
-          showToast('Storage full! Please export a JSON backup.');
+          showToast('Storage full! Please create a backup file.');
         }
+        touchCurrentUserActivity();
       }
 
       function saveSettings() {
+        const keys = getDataKeys();
         try {
-          localStorage.setItem(STORAGE_SETTINGS, JSON.stringify(state.settings));
-        } catch (err) {
-          console.error('Failed saving settings:', err);
-        }
+          localStorage.setItem(keys.settings, JSON.stringify(state.settings));
+        } catch (err) {}
+      }
+
+      function saveBackupMeta() {
+        const keys = getDataKeys();
+        try {
+          localStorage.setItem(keys.drive, JSON.stringify({
+            lastBackupAt: state.backupMeta.lastBackupAt
+          }));
+        } catch (err) {}
       }
 
       function sanitizeExpense(item) {
@@ -1950,8 +2701,538 @@
         return 'exp_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 9);
       }
 
+      function generateSixDigitCode() {
+        return String(Math.floor(100000 + Math.random() * 900000));
+      }
+
+      /* ---------------- Auth Modal & Password Recovery ---------------- */
+      function clearAuthMessages() {
+        document.getElementById('auth-error-box').classList.add('hidden');
+        document.getElementById('auth-info-box').classList.add('hidden');
+      }
+
+      function showAuthError(msg) {
+        document.getElementById('auth-info-box').classList.add('hidden');
+        const box = document.getElementById('auth-error-box');
+        box.textContent = msg;
+        box.classList.remove('hidden');
+      }
+
+      function showAuthInfo(msg) {
+        document.getElementById('auth-error-box').classList.add('hidden');
+        const box = document.getElementById('auth-info-box');
+        box.textContent = msg;
+        box.classList.remove('hidden');
+      }
+
+      function openAuthModal(mode) {
+        state.authMode = mode || 'login';
+        state.forgotTargetEmailKey = null;
+        clearAuthMessages();
+        document.getElementById('auth-password').value = '';
+        document.getElementById('forgot-step-2').classList.add('hidden');
+        syncAuthModalUI();
+        openModal('modal-auth');
+        setTimeout(function () {
+          const target = state.authMode === 'signup' ? 'auth-name'
+            : state.authMode === 'forgot' ? 'forgot-email'
+            : 'auth-email';
+          document.getElementById(target).focus();
+        }, 60);
+      }
+
+      function syncAuthModalUI() {
+        const isForgot = state.authMode === 'forgot';
+        const isSignup = state.authMode === 'signup';
+
+        document.getElementById('auth-mode-tabs').classList.toggle('hidden', isForgot);
+        document.getElementById('auth-form').classList.toggle('hidden', isForgot);
+        document.getElementById('auth-forgot-view').classList.toggle('hidden', !isForgot);
+
+        document.getElementById('modal-auth-title').textContent = isForgot ? 'Recover Password' : 'SpendFlow Account';
+        document.getElementById('auth-tab-login').classList.toggle('active', !isSignup);
+        document.getElementById('auth-tab-signup').classList.toggle('active', isSignup);
+        document.getElementById('auth-name-group').classList.toggle('hidden', !isSignup);
+        document.getElementById('btn-forgot-password').classList.toggle('hidden', isSignup);
+        document.getElementById('auth-submit-btn').textContent = isSignup ? 'Create Account' : 'Log In';
+        document.getElementById('auth-password').setAttribute('autocomplete', isSignup ? 'new-password' : 'current-password');
+      }
+
+      async function handleAuthSubmit(e) {
+        e.preventDefault();
+        clearAuthMessages();
+
+        const name = document.getElementById('auth-name').value.trim();
+        const emailRaw = document.getElementById('auth-email').value.trim();
+        const emailKey = emailRaw.toLowerCase();
+        const password = document.getElementById('auth-password').value;
+
+        if (!isValidEmail(emailKey)) {
+          showAuthError('Please enter a valid email address (e.g. you@gmail.com).');
+          return;
+        }
+        if (!password || password.length < 4) {
+          showAuthError('Password or PIN must be at least 4 characters.');
+          return;
+        }
+
+        const users = getUsersList();
+        const pwHash = await hashSecret(password);
+
+        if (state.authMode === 'signup') {
+          if (!name) {
+            showAuthError('Enter your name to create an account.');
+            return;
+          }
+          if (users.some(function (u) { return u.emailKey === emailKey; })) {
+            showAuthError('An account with that email already exists. Try Log In.');
+            return;
+          }
+
+          const guestExpenses = !state.currentUser ? state.expenses.slice() : [];
+          const guestSettings = !state.currentUser ? Object.assign({}, state.settings) : null;
+
+          const now = Date.now();
+          const newUser = {
+            id: generateId(),
+            name: name,
+            email: emailRaw,
+            emailKey: emailKey,
+            pwHash: pwHash,
+            resetRequested: false,
+            resetRequestedAt: null,
+            adminResetCode: null,
+            createdAt: now,
+            lastActiveAt: now
+          };
+
+          users.push(newUser);
+          saveUsersList(users);
+          saveSession(newUser.id);
+
+          state.currentUser = { id: newUser.id, name: newUser.name, email: newUser.email };
+          loadProfileData();
+
+          if (guestExpenses.length > 0) {
+            state.expenses = guestExpenses;
+            saveExpenses(true);
+          }
+          if (guestSettings) {
+            state.settings = guestSettings;
+            saveSettings(true);
+          }
+
+
+          applyTheme(state.settings.theme);
+          syncSettingsForm();
+          renderAll();
+          closeModal('modal-auth');
+          showToast(isAdminUser(state.currentUser) ? 'Welcome, Admin ' + newUser.name + '!' : 'Welcome, ' + newUser.name + '!');
+        } else {
+          const match = users.find(function (u) { return u.emailKey === emailKey; });
+          if (!match) {
+            showAuthError('No account found for "' + emailRaw + '". Switch to Sign Up to create one.');
+            return;
+          }
+          if (match.pwHash !== pwHash) {
+            showAuthError('Incorrect password or PIN. Tap "Forgot password?" to recover.');
+            return;
+          }
+
+          match.lastActiveAt = Date.now();
+          saveUsersList(users);
+          saveSession(match.id);
+
+          state.currentUser = { id: match.id, name: match.name, email: match.email };
+          loadProfileData();
+          applyTheme(state.settings.theme);
+          syncSettingsForm();
+          renderAll();
+          closeModal('modal-auth');
+          showToast(isAdminUser(state.currentUser) ? 'Admin access unlocked' : 'Logged in as ' + match.name);
+        }
+      }
+
+      function handleForgotLookup() {
+        clearAuthMessages();
+        const emailRaw = document.getElementById('forgot-email').value.trim();
+        const emailKey = emailRaw.toLowerCase();
+        if (!isValidEmail(emailKey)) {
+          showAuthError('Enter a valid email address (e.g. you@gmail.com).');
+          return;
+        }
+        const users = getUsersList();
+        const match = users.find(function (u) { return u.emailKey === emailKey; });
+        if (!match) {
+          showAuthError('No account found for "' + emailRaw + '" on this device.');
+          document.getElementById('forgot-step-2').classList.add('hidden');
+          return;
+        }
+
+        state.forgotTargetEmailKey = match.emailKey;
+        document.getElementById('forgot-admin-code').value = '';
+        document.getElementById('forgot-new-pw').value = '';
+        document.getElementById('forgot-step-2').classList.remove('hidden');
+        showAuthInfo('Account found for ' + match.name + '. Request a reset from the admin or enter your 6-digit Admin Reset Code below.');
+      }
+
+      async function handleForgotResetSubmit() {
+        clearAuthMessages();
+        if (!state.forgotTargetEmailKey) {
+          showAuthError('Find your account first.');
+          return;
+        }
+        const users = getUsersList();
+        const user = users.find(function (u) { return u.emailKey === state.forgotTargetEmailKey; });
+        if (!user) {
+          showAuthError('Account no longer exists.');
+          return;
+        }
+
+        const adminCode = document.getElementById('forgot-admin-code').value.trim();
+        const newPw = document.getElementById('forgot-new-pw').value;
+
+        if (!adminCode) {
+          showAuthError('Enter the 6-digit Admin Reset Code provided by ' + ADMIN_EMAIL + '.');
+          return;
+        }
+        if (!newPw || newPw.length < 4) {
+          showAuthError('New password or PIN must be at least 4 characters.');
+          return;
+        }
+        if (!user.adminResetCode || adminCode !== String(user.adminResetCode)) {
+          showAuthError('Invalid 6-digit Admin Reset Code. Tap "Request Account Reset from Admin" above.');
+          return;
+        }
+
+        user.pwHash = await hashSecret(newPw);
+        user.resetRequested = false;
+        user.resetRequestedAt = null;
+        user.adminResetCode = null;
+        saveUsersList(users);
+
+        state.authMode = 'login';
+        syncAuthModalUI();
+        document.getElementById('auth-email').value = user.email;
+        document.getElementById('auth-password').value = '';
+        showAuthInfo('Password updated! Log in now with your new password.');
+      }
+
+      function handleRequestAdminReset() {
+        clearAuthMessages();
+        if (!state.forgotTargetEmailKey) return;
+        const users = getUsersList();
+        const user = users.find(function (u) { return u.emailKey === state.forgotTargetEmailKey; });
+        if (!user) return;
+
+        user.resetRequested = true;
+        user.resetRequestedAt = Date.now();
+        saveUsersList(users);
+
+        // Saved locally so Admin Console shows pending reset badge immediately
+
+        showAuthInfo(
+          'Reset request logged for ' + ADMIN_EMAIL + '! Once the admin gives you a 6-digit Reset Code (or sets a temporary password), enter it above.'
+        );
+      }
+
+      function handleLogout() {
+        saveSession(null);
+        state.currentUser = null;
+
+        loadProfileData();
+        applyTheme(state.settings.theme);
+        syncSettingsForm();
+        renderAll();
+        showToast('Logged out • Switched to Guest mode');
+      }
+
+      /* ---------------- Admin Console Rendering & Actions ---------------- */
+      function formatShortDate(ts) {
+        if (!ts) return '—';
+        try {
+          return new Date(ts).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        } catch (e) {
+          return '—';
+        }
+      }
+
+      function renderAdminConsole() {
+        const card = document.getElementById('admin-console-card');
+        if (!isAdminUser(state.currentUser)) {
+          card.classList.add('hidden');
+          return;
+        }
+        card.classList.remove('hidden');
+
+        const localUsers = getUsersList();
+        const mergedMap = {};
+
+        localUsers.forEach(function (u) {
+          const stats = getUserExpenseStats(u.id);
+          mergedMap[u.emailKey] = {
+            id: u.id,
+            name: u.name,
+            email: u.email,
+            emailKey: u.emailKey,
+            createdAt: u.createdAt,
+            lastActiveAt: u.lastActiveAt || u.createdAt,
+            expenseCount: stats.count,
+            totalSpent: stats.total,
+            resetRequested: Boolean(u.resetRequested),
+            adminResetCode: u.adminResetCode || null,
+            source: 'local'
+          };
+        });
+
+        // Local registered users directory
+
+        const allUsers = Object.keys(mergedMap).map(function (k) { return mergedMap[k]; })
+          .sort(function (a, b) {
+            if (a.resetRequested !== b.resetRequested) return a.resetRequested ? -1 : 1;
+            return (b.lastActiveAt || 0) - (a.lastActiveAt || 0);
+          });
+
+        const todayStart = new Date();
+        todayStart.setHours(0, 0, 0, 0);
+        const activeToday = allUsers.filter(function (u) {
+          return u.lastActiveAt && u.lastActiveAt >= todayStart.getTime();
+        }).length;
+        const resetCount = allUsers.filter(function (u) { return u.resetRequested; }).length;
+
+        document.getElementById('admin-stat-users').textContent = allUsers.length;
+        document.getElementById('admin-stat-active').textContent = activeToday;
+        document.getElementById('admin-stat-resets').textContent = resetCount;
+
+        const listEl = document.getElementById('admin-users-list');
+        const emptyEl = document.getElementById('admin-users-empty');
+
+        if (allUsers.length === 0) {
+          listEl.innerHTML = '';
+          emptyEl.classList.remove('hidden');
+          return;
+        }
+        emptyEl.classList.add('hidden');
+
+        listEl.innerHTML = allUsers.map(function (u) {
+          const isOwner = u.emailKey === ADMIN_EMAIL;
+          const initial = (u.name || 'U').charAt(0).toUpperCase();
+          const roleBadge = isOwner
+            ? '<span class="badge badge-gold" style="font-size:0.65rem; padding:2px 7px;">Owner</span>'
+            : u.resetRequested
+              ? '<span class="badge badge-warn" style="font-size:0.65rem; padding:2px 7px;">Reset Requested</span>'
+              : u.source === 'drive'
+                ? '<span class="badge badge-sky" style="font-size:0.65rem; padding:2px 7px;">Drive</span>'
+                : '';
+
+          const spentStr = u.totalSpent !== null ? ' • ' + formatMoney(u.totalSpent) : '';
+          const metaLine = escapeHtml(u.email) + ' • ' + u.expenseCount + ' items' + spentStr + ' • Active ' + formatShortDate(u.lastActiveAt);
+
+          const actionsHtml = u.source === 'local'
+            ? '<button type="button" class="btn-secondary" data-admin-reset-uid="' + u.id + '" style="padding:6px 10px; font-size:0.74rem;">Recover</button>' +
+              (!isOwner
+                ? '<button type="button" class="tx-action-btn del-btn" data-admin-del-uid="' + u.id + '" aria-label="Remove user">' +
+                    '<svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>' +
+                  '</button>'
+                : '')
+            : '<span class="card-subtitle">Remote device</span>';
+
+          return (
+            '<div class="admin-user-row' + (u.resetRequested ? ' has-reset' : '') + '">' +
+              '<div class="tx-left">' +
+                '<div class="profile-avatar-fallback' + (isOwner ? ' admin-avatar' : '') + '" style="width:36px; height:36px; font-size:0.84rem;">' + escapeHtml(initial) + '</div>' +
+                '<div class="tx-info">' +
+                  '<div class="tx-title" style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">' + escapeHtml(u.name) + roleBadge + '</div>' +
+                  '<div class="tx-meta">' + metaLine + '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="admin-user-actions">' + actionsHtml + '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      function openAdminResetModal(uid) {
+        const users = getUsersList();
+        const user = users.find(function (u) { return u.id === uid; });
+        if (!user) return;
+
+        document.getElementById('admin-reset-uid').value = user.id;
+        document.getElementById('admin-reset-user-label').textContent =
+          'Recover account for ' + user.name + ' (' + user.email + '). Share a 6-digit code or set a new password directly.';
+        document.getElementById('admin-reset-code-digits').textContent = user.adminResetCode || '------';
+        document.getElementById('admin-new-pw').value = '';
+        openModal('modal-admin-reset');
+      }
+
+      function renderAccountAndDriveUI() {
+        const loggedIn = Boolean(state.currentUser);
+        const admin = isAdminUser(state.currentUser);
+
+        const dot = document.getElementById('header-status-dot');
+        const statusText = document.getElementById('header-status-text');
+        if (admin) {
+          dot.className = 'status-dot admin';
+          statusText.textContent = 'Owner • Admin Active';
+        } else if (loggedIn) {
+          dot.className = 'status-dot';
+          statusText.textContent = state.currentUser.name + ' • Offline Ready';
+        } else {
+          dot.className = 'status-dot';
+          statusText.textContent = 'Offline Ready • Guest Mode';
+        }
+
+        const pill = document.getElementById('header-account-btn');
+        const userIcon = document.getElementById('header-user-icon');
+        const badgeAvatar = document.getElementById('header-avatar-badge');
+        const pillLabel = document.getElementById('header-account-label');
+
+        pill.classList.remove('connected', 'is-admin');
+        if (loggedIn) {
+          const initial = (state.currentUser.name || 'U').charAt(0).toUpperCase();
+          const firstName = (state.currentUser.name || 'Account').split(' ')[0];
+          pill.classList.add(admin ? 'is-admin' : 'connected');
+          userIcon.classList.add('hidden');
+          badgeAvatar.classList.remove('hidden');
+          badgeAvatar.textContent = initial;
+          pillLabel.textContent = admin ? 'Admin' : firstName;
+        } else {
+          userIcon.classList.remove('hidden');
+          badgeAvatar.classList.add('hidden');
+          pillLabel.textContent = 'Log in';
+        }
+
+        const acctBadge = document.getElementById('acct-status-badge');
+        const outView = document.getElementById('acct-logged-out-view');
+        const inView = document.getElementById('acct-logged-in-view');
+        const acctAvatar = document.getElementById('acct-avatar-initials');
+
+        if (loggedIn) {
+          acctBadge.className = admin ? 'badge badge-gold' : 'badge badge-ok';
+          acctBadge.textContent = admin ? 'Owner' : 'Signed in';
+          outView.classList.add('hidden');
+          inView.classList.remove('hidden');
+          acctAvatar.textContent = (state.currentUser.name || 'U').charAt(0).toUpperCase();
+          acctAvatar.classList.toggle('admin-avatar', admin);
+          document.getElementById('acct-user-name').textContent = state.currentUser.name;
+          document.getElementById('acct-user-email').textContent = state.currentUser.email;
+        } else {
+          acctBadge.className = 'badge badge-neutral';
+          acctBadge.textContent = 'Guest';
+          outView.classList.remove('hidden');
+          inView.classList.add('hidden');
+        }
+
+        const backupBadge = document.getElementById('backup-status-badge');
+        const backupTitle = document.getElementById('backup-summary-title');
+        const backupTime = document.getElementById('backup-last-time');
+        const expCount = state.expenses.length;
+
+        if (backupTitle) {
+          backupTitle.textContent = expCount + (expCount === 1 ? ' expense' : ' expenses') + ' saved on this device';
+        }
+        if (backupBadge && backupTime) {
+          if (state.backupMeta.lastBackupAt) {
+            backupBadge.className = 'badge badge-ok';
+            backupBadge.textContent = 'Backed up';
+            backupTime.textContent = formatSyncTime(state.backupMeta.lastBackupAt);
+          } else {
+            backupBadge.className = 'badge badge-neutral';
+            backupBadge.textContent = 'Not backed up';
+            backupTime.textContent = 'No backup file created yet';
+          }
+        }
+
+        renderAdminConsole();
+      }
+
       /* -------------------------------------------------------------------
-         4. DATE & FORMATTING HELPERS (Always Local Timezone)
+         4. DEVICE STORAGE BACKUP, SHARE & CLIPBOARD HELPERS
+         ------------------------------------------------------------------- */
+      function buildBackupJsonString() {
+        const payload = {
+          app: 'SpendFlow',
+          version: 1,
+          account: state.currentUser ? state.currentUser.email : 'guest',
+          exportedAt: new Date().toISOString(),
+          settings: state.settings,
+          expenses: state.expenses
+        };
+        return JSON.stringify(payload, null, 2);
+      }
+
+      async function saveBackupFileToDevice() {
+        const jsonStr = buildBackupJsonString();
+        const filename = BACKUP_FILE_PREFIX + '-' + getTodayStr() + '.json';
+
+        // Use native Save File dialog when available so user can pick a folder, else instant download
+        if (typeof window.showSaveFilePicker === 'function') {
+          try {
+            const handle = await window.showSaveFilePicker({
+              suggestedName: filename,
+              types: [{
+                description: 'SpendFlow Backup (JSON)',
+                accept: { 'application/json': ['.json'] }
+              }]
+            });
+            const writable = await handle.createWritable();
+            await writable.write(jsonStr);
+            await writable.close();
+            state.backupMeta.lastBackupAt = new Date().toISOString();
+            saveBackupMeta();
+            renderAccountAndDriveUI();
+            showToast('Backup saved to device storage');
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+
+        triggerDownload(jsonStr, filename, 'application/json');
+        state.backupMeta.lastBackupAt = new Date().toISOString();
+        saveBackupMeta();
+        renderAccountAndDriveUI();
+        showToast('Backup file saved (' + filename + ')');
+      }
+
+      function copyTextToClipboard(text) {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          return navigator.clipboard.writeText(text).catch(function () {
+            return fallbackCopy(text);
+          });
+        }
+        return Promise.resolve(fallbackCopy(text));
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+
+      function formatSyncTime(isoStr) {
+        if (!isoStr) return 'No backup file created yet';
+        try {
+          const d = new Date(isoStr);
+          if (isNaN(d.getTime())) return 'No backup file created yet';
+          return 'Last backup: ' + d.toLocaleString('en-US', {
+            month: 'short',
+            day: 'numeric',
+            hour: 'numeric',
+            minute: '2-digit'
+          });
+        } catch (e) {
+          return 'No backup file created yet';
+        }
+      }
+
+      /* -------------------------------------------------------------------
+         5. DATE & FORMATTING HELPERS
          ------------------------------------------------------------------- */
       function getTodayStr(dateObj) {
         const d = dateObj || new Date();
@@ -1966,9 +3247,7 @@
         return new Date(parts[0] || 2026, (parts[1] || 1) - 1, parts[2] || 1);
       }
 
-      function isToday(dateStr) {
-        return dateStr === getTodayStr();
-      }
+      function isToday(dateStr) { return dateStr === getTodayStr(); }
 
       function isThisWeek(dateStr) {
         const now = new Date();
@@ -2024,7 +3303,7 @@
       }
 
       /* -------------------------------------------------------------------
-         5. THEME & NAVIGATION HELPERS
+         6. THEME & NAVIGATION HELPERS
          ------------------------------------------------------------------- */
       function applyTheme(theme) {
         const normalized = theme === 'light' ? 'light' : 'dark';
@@ -2033,7 +3312,7 @@
 
         const metaTheme = document.getElementById('meta-theme-color');
         if (metaTheme) {
-          metaTheme.setAttribute('content', normalized === 'dark' ? '#090d16' : '#f3f6fb');
+          metaTheme.setAttribute('content', normalized === 'dark' ? '#070a12' : '#eef2f9');
         }
 
         const sun = document.getElementById('theme-icon-sun');
@@ -2063,7 +3342,6 @@
           btn.classList.toggle('active', btn.getAttribute('data-tab') === tabName);
         });
 
-        // Show live Day/Week/Month summary on Add & Overview tabs
         const summarySec = document.getElementById('live-summary-section');
         summarySec.classList.toggle('hidden', tabName === 'settings');
 
@@ -2073,6 +3351,7 @@
           renderHistory();
         } else if (tabName === 'settings') {
           syncSettingsForm();
+          renderAccountAndDriveUI();
         }
 
         window.scrollTo({ top: 0, behavior: 'instant' });
@@ -2085,7 +3364,7 @@
         clearTimeout(toastTimer);
         toastTimer = setTimeout(function () {
           el.classList.remove('show');
-        }, 2500);
+        }, 2700);
       }
 
       function pulseSummaryCards() {
@@ -2099,7 +3378,7 @@
       }
 
       /* -------------------------------------------------------------------
-         6. RENDERING FUNCTIONS
+         7. RENDERING FUNCTIONS
          ------------------------------------------------------------------- */
       function renderCategoryChips() {
         const container = document.getElementById('category-chips');
@@ -2135,17 +3414,13 @@
         }
 
         document.getElementById('form-currency').textContent = state.settings.currency.trim();
-
         document.getElementById('val-today').textContent = formatMoney(tSum);
         document.getElementById('meta-today').textContent = tCnt + (tCnt === 1 ? ' item' : ' items');
-
         document.getElementById('val-week').textContent = formatMoney(wSum);
         document.getElementById('meta-week').textContent = wCnt + (wCnt === 1 ? ' item' : ' items');
-
         document.getElementById('val-month').textContent = formatMoney(mSum);
         document.getElementById('meta-month').textContent = mCnt + (mCnt === 1 ? ' item' : ' items');
 
-        // Monthly Budget Bar
         const budget = state.settings.monthlyBudget || 0;
         const bar = document.getElementById('budget-bar');
         const badge = document.getElementById('budget-badge');
@@ -2241,7 +3516,7 @@
       }
 
       /* -------------------------------------------------------------------
-         7. OVERVIEW & PURE INLINE SVG DOUGHNUT CHART
+         8. OVERVIEW & PURE INLINE SVG DOUGHNUT CHART
          ------------------------------------------------------------------- */
       function getPeriodExpenses(period) {
         return state.expenses.filter(function (e) {
@@ -2253,7 +3528,6 @@
       }
 
       function renderOverview() {
-        // Update period pill UI
         document.querySelectorAll('.period-pill').forEach(function (btn) {
           btn.classList.toggle('active', btn.getAttribute('data-period') === state.overviewPeriod);
         });
@@ -2272,7 +3546,6 @@
         contentEl.classList.remove('hidden');
         emptyEl.classList.add('hidden');
 
-        // Aggregate by category
         const totals = {};
         const counts = {};
         let grandTotal = 0;
@@ -2294,12 +3567,10 @@
           };
         }).sort(function (a, b) { return b.amount - a.amount; });
 
-        // Reset highlight if that category no longer exists in this period
         if (state.highlightedCat && !totals[state.highlightedCat]) {
           state.highlightedCat = null;
         }
 
-        // Build Pure SVG Doughnut Chart
         const radius = 74;
         const circumference = 2 * Math.PI * radius;
         const gap = ranked.length > 1 ? 3 : 0;
@@ -2324,12 +3595,11 @@
               'stroke="' + item.cat.color + '" ' +
               'stroke-dasharray="' + dashArray + '" ' +
               'stroke-dashoffset="' + dashOffset + '" ' +
-              'stroke-linecap="butt" />' ;
+              'stroke-linecap="butt" />';
         });
 
         document.getElementById('donut-svg').innerHTML = svgHtml;
 
-        // Center Chart Label
         const periodNames = { today: 'Today', week: 'This Week', month: 'This Month', all: 'All Time' };
         const centerLabel = document.getElementById('chart-center-label');
         const centerVal = document.getElementById('chart-center-val');
@@ -2346,7 +3616,6 @@
           centerSub.textContent = list.length + (list.length === 1 ? ' expense' : ' expenses');
         }
 
-        // Ranked Horizontal Progress Bars
         document.getElementById('category-bars').innerHTML = ranked.map(function (item) {
           const activeCls = state.highlightedCat === item.id ? ' active' : '';
           return (
@@ -2371,7 +3640,7 @@
       }
 
       /* -------------------------------------------------------------------
-         8. TRANSACTION HISTORY (Grouped by Date)
+         9. TRANSACTION HISTORY
          ------------------------------------------------------------------- */
       function renderHistory() {
         const q = state.searchQuery.trim().toLowerCase();
@@ -2404,7 +3673,6 @@
 
         emptyEl.classList.add('hidden');
 
-        // Group by date string preserving newest-first order
         const groups = [];
         const groupMap = {};
         filtered.forEach(function (e) {
@@ -2438,6 +3706,7 @@
           'aria-checked',
           state.settings.theme === 'dark' ? 'true' : 'false'
         );
+
       }
 
       function renderAll() {
@@ -2445,18 +3714,14 @@
         renderRecentToday();
         renderOverview();
         renderHistory();
+        renderAccountAndDriveUI();
       }
 
       /* -------------------------------------------------------------------
-         9. MODALS, CSV EXPORT & JSON BACKUP / RESTORE
+         10. MODALS, CSV EXPORT & LOCAL JSON BACKUP / RESTORE
          ------------------------------------------------------------------- */
-      function openModal(id) {
-        document.getElementById(id).classList.add('open');
-      }
-
-      function closeModal(id) {
-        document.getElementById(id).classList.remove('open');
-      }
+      function openModal(id) { document.getElementById(id).classList.add('open'); }
+      function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
       function openEditModal(id) {
         const exp = state.expenses.find(function (e) { return e.id === id; });
@@ -2505,26 +3770,13 @@
           const safeNote = '"' + String(e.note || '').replace(/"/g, '""') + '"';
           return [e.date, '"' + catLabel + '"', safeNote, e.amount].join(',');
         });
-        // Add UTF-8 BOM so Excel renders currency symbols like ৳ cleanly
         const csv = '\uFEFF' + [header.join(',')].concat(rows).join('\n');
         triggerDownload(csv, 'spendflow-expenses-' + getTodayStr() + '.csv', 'text/csv;charset=utf-8;');
         showToast('CSV exported');
       }
 
       function exportJSON() {
-        const payload = {
-          app: 'SpendFlow',
-          version: 1,
-          exportedAt: new Date().toISOString(),
-          settings: state.settings,
-          expenses: state.expenses
-        };
-        triggerDownload(
-          JSON.stringify(payload, null, 2),
-          'spendflow-backup-' + getTodayStr() + '.json',
-          'application/json'
-        );
-        showToast('JSON backup downloaded');
+        saveBackupFileToDevice();
       }
 
       function handleJsonFileSelected(file) {
@@ -2557,12 +3809,12 @@
               settings: importedSettings
             };
 
+            document.getElementById('modal-import-title').textContent = 'Import Backup';
             document.getElementById('modal-import-summary').textContent =
               'Found ' + importedExpenses.length + (importedExpenses.length === 1 ? ' expense' : ' expenses') +
               ' in "' + file.name + '". How would you like to import them?';
             openModal('modal-import');
           } catch (err) {
-            console.error('JSON import error:', err);
             showToast('Invalid JSON backup file');
           }
         };
@@ -2570,14 +3822,164 @@
       }
 
       /* -------------------------------------------------------------------
-         10. EVENT BINDINGS & INITIALIZATION
+         11. EVENT BINDINGS & INITIALIZATION
          ------------------------------------------------------------------- */
       function bindEvents() {
-        // Tab Switching (Both Mobile Bottom Bar & Desktop Header)
+        // Tab Switching
         document.querySelectorAll('[data-tab]').forEach(function (btn) {
           btn.addEventListener('click', function () {
             switchTab(btn.getAttribute('data-tab'));
           });
+        });
+
+        // Header Account Pill
+        document.getElementById('header-account-btn').addEventListener('click', function () {
+          if (state.currentUser) {
+            switchTab('settings');
+          } else {
+            openAuthModal('login');
+          }
+        });
+
+        // Account buttons in Settings
+        document.getElementById('btn-open-login').addEventListener('click', function () { openAuthModal('login'); });
+        document.getElementById('btn-open-signup').addEventListener('click', function () { openAuthModal('signup'); });
+        document.getElementById('btn-switch-acct').addEventListener('click', function () { openAuthModal('login'); });
+        document.getElementById('btn-logout').addEventListener('click', handleLogout);
+
+        // Auth Modal Tabs, Form & Forgot Password Flow
+        document.querySelectorAll('[data-auth-mode]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.authMode = btn.getAttribute('data-auth-mode');
+            clearAuthMessages();
+            syncAuthModalUI();
+          });
+        });
+        document.getElementById('auth-form').addEventListener('submit', handleAuthSubmit);
+
+        document.getElementById('btn-forgot-password').addEventListener('click', function () {
+          state.authMode = 'forgot';
+          clearAuthMessages();
+          document.getElementById('forgot-email').value = document.getElementById('auth-email').value.trim();
+          document.getElementById('forgot-step-2').classList.add('hidden');
+          syncAuthModalUI();
+          document.getElementById('forgot-email').focus();
+        });
+
+        document.getElementById('btn-back-to-login').addEventListener('click', function () {
+          state.authMode = 'login';
+          clearAuthMessages();
+          syncAuthModalUI();
+        });
+
+        document.getElementById('btn-forgot-lookup').addEventListener('click', handleForgotLookup);
+        document.getElementById('btn-forgot-reset-submit').addEventListener('click', handleForgotResetSubmit);
+        document.getElementById('btn-request-admin-reset').addEventListener('click', handleRequestAdminReset);
+
+        // Admin Console Events
+
+        document.getElementById('admin-users-list').addEventListener('click', function (e) {
+          const resetBtn = e.target.closest('[data-admin-reset-uid]');
+          if (resetBtn) {
+            openAdminResetModal(resetBtn.getAttribute('data-admin-reset-uid'));
+            return;
+          }
+          const delBtn = e.target.closest('[data-admin-del-uid]');
+          if (delBtn) {
+            const uid = delBtn.getAttribute('data-admin-del-uid');
+            const users = getUsersList();
+            const target = users.find(function (u) { return u.id === uid; });
+            if (!target || target.emailKey === ADMIN_EMAIL) return;
+            const remaining = users.filter(function (u) { return u.id !== uid; });
+            saveUsersList(remaining);
+            try {
+              const keys = getDataKeysForId(uid);
+              localStorage.removeItem(keys.expenses);
+              localStorage.removeItem(keys.settings);
+              localStorage.removeItem(keys.drive);
+            } catch (err) {}
+            renderAdminConsole();
+            showToast('Removed account: ' + target.name);
+          }
+        });
+
+        document.getElementById('btn-gen-reset-code').addEventListener('click', function () {
+          const uid = document.getElementById('admin-reset-uid').value;
+          const users = getUsersList();
+          const user = users.find(function (u) { return u.id === uid; });
+          if (!user) return;
+          const code = generateSixDigitCode();
+          user.adminResetCode = code;
+          saveUsersList(users);
+          document.getElementById('admin-reset-code-digits').textContent = code;
+          showToast('6-digit reset code generated');
+        });
+
+        document.getElementById('btn-copy-reset-code').addEventListener('click', function () {
+          const code = document.getElementById('admin-reset-code-digits').textContent.trim();
+          if (!code || code === '------') {
+            showToast('Generate a code first');
+            return;
+          }
+          copyTextToClipboard(code).then(function () {
+            showToast('Reset code copied: ' + code);
+          });
+        });
+
+        document.getElementById('admin-direct-reset-form').addEventListener('submit', async function (e) {
+          e.preventDefault();
+          const uid = document.getElementById('admin-reset-uid').value;
+          const newPw = document.getElementById('admin-new-pw').value;
+          if (!newPw || newPw.length < 4) {
+            showToast('Password must be at least 4 characters');
+            return;
+          }
+          const users = getUsersList();
+          const user = users.find(function (u) { return u.id === uid; });
+          if (!user) return;
+          user.pwHash = await hashSecret(newPw);
+          user.resetRequested = false;
+          user.resetRequestedAt = null;
+          user.adminResetCode = null;
+          saveUsersList(users);
+          renderAdminConsole();
+          closeModal('modal-admin-reset');
+          showToast('Password reset for ' + user.name);
+        });
+
+        // Delete Whole Record from Database controls
+        document.getElementById('btn-delete-record').addEventListener('click', function () {
+          const desc = document.getElementById('modal-delete-record-desc');
+          if (state.currentUser) {
+            desc.textContent = 'This will permanently delete the account "' + state.currentUser.email + '", its login credentials, all ' + state.expenses.length + ' expenses, and preferences from the database.';
+          } else {
+            desc.textContent = 'This will permanently erase all Guest mode expenses, preferences, and backup history from this browser database.';
+          }
+          openModal('modal-delete-record');
+        });
+
+        document.getElementById('confirm-delete-record-btn').addEventListener('click', function () {
+          const keys = getDataKeys();
+          try {
+            localStorage.removeItem(keys.expenses);
+            localStorage.removeItem(keys.settings);
+            localStorage.removeItem(keys.drive);
+          } catch (err) {}
+
+          if (state.currentUser) {
+            const uid = state.currentUser.id;
+            const remaining = getUsersList().filter(function (u) { return u.id !== uid; });
+            saveUsersList(remaining);
+            saveSession(null);
+            state.currentUser = null;
+          }
+
+          loadProfileData();
+          applyTheme(state.settings.theme);
+          syncSettingsForm();
+          renderAll();
+          closeModal('modal-delete-record');
+          showToast('Your whole record has been deleted');
         });
 
         // Shortcut buttons
@@ -2585,12 +3987,9 @@
           switchTab('settings');
           setTimeout(function () { document.getElementById('set-budget').focus(); }, 100);
         });
+        document.getElementById('view-all-history-btn').addEventListener('click', function () { switchTab('history'); });
 
-        document.getElementById('view-all-history-btn').addEventListener('click', function () {
-          switchTab('history');
-        });
-
-        // Quick Theme Toggles
+        // Theme Toggles
         function toggleTheme() {
           applyTheme(state.settings.theme === 'dark' ? 'light' : 'dark');
           saveSettings();
@@ -2614,7 +4013,7 @@
           input.focus();
         });
 
-        // Category Chip Selection (Event Delegation)
+        // Category Chips
         document.getElementById('category-chips').addEventListener('click', function (e) {
           const btn = e.target.closest('[data-cat-id]');
           if (!btn) return;
@@ -2622,7 +4021,7 @@
           renderCategoryChips();
         });
 
-        // Add Expense Form Submit
+        // Add Expense Submit
         document.getElementById('add-expense-form').addEventListener('submit', function (e) {
           e.preventDefault();
           const amountEl = document.getElementById('input-amount');
@@ -2666,7 +4065,7 @@
           });
         });
 
-        // Interactive Pure-SVG Doughnut Slice & Bar Clicks
+        // Interactive Doughnut & Category Bars
         document.getElementById('donut-svg').addEventListener('click', function (e) {
           const slice = e.target.closest('[data-slice-cat]');
           if (!slice) return;
@@ -2701,7 +4100,7 @@
           renderHistory();
         });
 
-        // Edit / Delete Transaction Buttons (Event Delegation on Main)
+        // Edit / Delete Transaction Buttons
         document.querySelector('.app-main').addEventListener('click', function (e) {
           const editBtn = e.target.closest('[data-edit-id]');
           if (editBtn) {
@@ -2809,17 +4208,17 @@
             if (typeof s.currency === 'string' && s.currency) state.settings.currency = s.currency;
             if (typeof s.monthlyBudget === 'number' && s.monthlyBudget >= 0) state.settings.monthlyBudget = s.monthlyBudget;
             if (s.theme === 'dark' || s.theme === 'light') applyTheme(s.theme);
-            saveSettings();
+            saveSettings(true);
           }
           state.pendingImportData = null;
-          saveExpenses();
+          saveExpenses(true);
           renderAll();
           syncSettingsForm();
           closeModal('modal-import');
           showToast('Backup restored (' + state.expenses.length + ' items)');
         });
 
-        // Clear All Data
+        // Clear All Local Data
         document.getElementById('btn-clear-all').addEventListener('click', function () {
           if (state.expenses.length === 0) {
             showToast('No expenses to clear');
@@ -2830,13 +4229,13 @@
 
         document.getElementById('confirm-clear-all-btn').addEventListener('click', function () {
           state.expenses = [];
-          saveExpenses();
+          saveExpenses(true);
           renderAll();
           closeModal('modal-clear-all');
-          showToast('All expenses cleared');
+          showToast('Local expenses cleared');
         });
 
-        // Close Modals (Close buttons + Backdrop click + Escape key)
+        // Close Modals
         document.querySelectorAll('[data-close-modal]').forEach(function (btn) {
           btn.addEventListener('click', function () {
             closeModal(btn.getAttribute('data-close-modal'));
@@ -2858,14 +4257,13 @@
         });
       }
 
-      // Attach inline PWA manifest so mobile browsers recognize app metadata cleanly
       function attachInlineManifest() {
         try {
           const manifest = {
             name: 'SpendFlow — Daily Expense Tracker',
             short_name: 'SpendFlow',
             display: 'standalone',
-            background_color: '#090d16',
+            background_color: '#070a12',
             theme_color: '#6366f1',
             start_url: './'
           };
@@ -2874,15 +4272,13 @@
           link.rel = 'manifest';
           link.href = URL.createObjectURL(blob);
           document.head.appendChild(link);
-        } catch (err) {
-          // Non-critical progressive enhancement
-        }
+        } catch (err) {}
       }
 
-      // Boot App
       window.addEventListener('DOMContentLoaded', function () {
         attachInlineManifest();
-        loadState();
+        state.currentUser = loadSessionUser();
+        loadProfileData();
         applyTheme(state.settings.theme);
 
         document.getElementById('input-date').value = getTodayStr();
