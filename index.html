@@ -1979,8 +1979,8 @@
           </div>
 
           <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px;">
-            <span class="form-label" style="margin-bottom: 0;">Registered Users</span>
-            <span class="card-subtitle" style="margin-top: 0;">Tap Recover to issue a 6-digit code</span>
+            <span class="form-label" style="margin-bottom: 0;">Registered Users (Live Cloud)</span>
+            <button type="button" id="btn-admin-refresh" class="text-btn">Refresh List</button>
           </div>
 
           <div id="admin-users-list" class="tx-list"></div>
@@ -2391,6 +2391,9 @@
          1. CONFIG, ADMIN IDENTITY & CATEGORY DEFINITIONS
          ------------------------------------------------------------------- */
       const ADMIN_EMAIL = 'mubassir257@gmail.com';
+      const SUPABASE_URL = 'https://orsqjhojeuxibetdvwrh.supabase.co';
+      const SUPABASE_KEY = 'sb_publishable_I4PAPe7QtHiM7a43bVHAsQ_gnIOXgPE';
+      const SB_TABLE = 'spendflow_users';
 
       const BACKUP_FILE_PREFIX = 'spendflow-backup';
 
@@ -2477,6 +2480,11 @@
         backupMeta: {
           lastBackupAt: null
         },
+        cloud: {
+          syncing: false,
+          connected: false,
+          adminUsers: []
+        },
         activeTab: 'add',
         selectedCategory: 'food',
         overviewPeriod: 'month',
@@ -2488,6 +2496,7 @@
       };
 
       let toastTimer = null;
+      let cloudSyncTimer = null;
 
       /* -------------------------------------------------------------------
          3. ACCOUNT, PASSWORD RECOVERY & ADMIN ENGINE
@@ -2500,6 +2509,127 @@
 
       function isAdminUser(user) {
         return Boolean(user && String(user.email || '').trim().toLowerCase() === ADMIN_EMAIL);
+      }
+
+      function sbHeaders(extra) {
+        const h = {
+          'apikey': SUPABASE_KEY,
+          'Content-Type': 'application/json'
+        };
+        if (SUPABASE_KEY && SUPABASE_KEY.indexOf('eyJ') === 0) {
+          h['Authorization'] = 'Bearer ' + SUPABASE_KEY;
+        }
+        if (extra) {
+          Object.keys(extra).forEach(function (k) { h[k] = extra[k]; });
+        }
+        return h;
+      }
+
+      async function sbRequest(method, query, body, extraHeaders) {
+        const url = SUPABASE_URL + '/rest/v1/' + SB_TABLE + (query || '');
+        const opts = {
+          method: method,
+          headers: sbHeaders(extraHeaders)
+        };
+        if (body !== undefined && body !== null) {
+          opts.body = JSON.stringify(body);
+        }
+        const res = await fetch(url, opts);
+        const text = await res.text();
+        let data = null;
+        if (text) {
+          try { data = JSON.parse(text); } catch (e) { data = text; }
+        }
+        if (!res.ok) {
+          const msg = (data && (data.message || data.error || data.hint)) || ('HTTP ' + res.status);
+          throw new Error(msg);
+        }
+        state.cloud.connected = true;
+        return data;
+      }
+
+      async function sbFetchUser(emailKey) {
+        const rows = await sbRequest('GET', '?email=eq.' + encodeURIComponent(emailKey) + '&select=*');
+        return Array.isArray(rows) && rows.length > 0 ? rows[0] : null;
+      }
+
+      function scheduleCloudSync() {
+        if (!state.currentUser || !state.currentUser.email) return;
+        clearTimeout(cloudSyncTimer);
+        cloudSyncTimer = setTimeout(function () {
+          syncCurrentUserToCloud(true);
+        }, 700);
+      }
+
+      async function syncCurrentUserToCloud(silent) {
+        if (!state.currentUser || !state.currentUser.email) return;
+        const emailKey = state.currentUser.email.toLowerCase();
+        state.cloud.syncing = true;
+        renderAccountAndDriveUI();
+        try {
+          await sbRequest('PATCH', '?email=eq.' + encodeURIComponent(emailKey), {
+            expenses: state.expenses,
+            settings: state.settings,
+            last_active_at: new Date().toISOString()
+          });
+        } catch (err) {
+          console.warn('Cloud sync failed:', err);
+          if (!silent) showToast('Cloud sync failed (saved locally)');
+        } finally {
+          state.cloud.syncing = false;
+          renderAccountAndDriveUI();
+        }
+      }
+
+      async function hydrateCurrentUserFromCloud() {
+        if (!state.currentUser || !state.currentUser.email) return;
+        try {
+          const remote = await sbFetchUser(state.currentUser.email.toLowerCase());
+          if (!remote) return;
+          if (Array.isArray(remote.expenses)) {
+            state.expenses = remote.expenses.map(sanitizeExpense).filter(Boolean);
+            const keys = getDataKeys();
+            try { localStorage.setItem(keys.expenses, JSON.stringify(state.expenses)); } catch (e) {}
+          }
+          if (remote.settings && typeof remote.settings === 'object') {
+            if (typeof remote.settings.currency === 'string' && remote.settings.currency) {
+              state.settings.currency = remote.settings.currency;
+            }
+            if (typeof remote.settings.monthlyBudget === 'number' && remote.settings.monthlyBudget >= 0) {
+              state.settings.monthlyBudget = remote.settings.monthlyBudget;
+            }
+            if (remote.settings.theme === 'dark' || remote.settings.theme === 'light') {
+              applyTheme(remote.settings.theme);
+            }
+            const keys = getDataKeys();
+            try { localStorage.setItem(keys.settings, JSON.stringify(state.settings)); } catch (e) {}
+          }
+          syncSettingsForm();
+          renderAll();
+          sbRequest('PATCH', '?email=eq.' + encodeURIComponent(state.currentUser.email.toLowerCase()), {
+            last_active_at: new Date().toISOString()
+          }).catch(function () {});
+        } catch (err) {
+          console.warn('Offline or could not fetch cloud profile:', err);
+        }
+      }
+
+      async function fetchAdminUsersFromCloud(showFeedback) {
+        if (!isAdminUser(state.currentUser)) return;
+        try {
+          const rows = await sbRequest(
+            'GET',
+            '?select=email,name,reset_requested,reset_requested_at,admin_reset_code,expenses,created_at,last_active_at&order=last_active_at.desc'
+          );
+          if (Array.isArray(rows)) {
+            state.cloud.adminUsers = rows;
+            renderAdminConsole();
+            if (showFeedback) showToast('Synced ' + rows.length + ' user(s) from cloud');
+          }
+        } catch (err) {
+          console.warn('Admin cloud fetch error:', err);
+          if (showFeedback) showToast('Could not refresh cloud users: ' + (err.message || 'offline'));
+        }
       }
 
       function getUsersList() {
@@ -2651,7 +2781,7 @@
         }
       }
 
-      function saveExpenses() {
+      function saveExpenses(skipCloud) {
         const keys = getDataKeys();
         try {
           localStorage.setItem(keys.expenses, JSON.stringify(state.expenses));
@@ -2659,13 +2789,15 @@
           showToast('Storage full! Please create a backup file.');
         }
         touchCurrentUserActivity();
+        if (!skipCloud) scheduleCloudSync();
       }
 
-      function saveSettings() {
+      function saveSettings(skipCloud) {
         const keys = getDataKeys();
         try {
           localStorage.setItem(keys.settings, JSON.stringify(state.settings));
         } catch (err) {}
+        if (!skipCloud) scheduleCloudSync();
       }
 
       function saveBackupMeta() {
@@ -2758,6 +2890,14 @@
         document.getElementById('auth-password').setAttribute('autocomplete', isSignup ? 'new-password' : 'current-password');
       }
 
+      function upsertLocalUserCache(userObj) {
+        const users = getUsersList();
+        const idx = users.findIndex(function (u) { return u.emailKey === userObj.emailKey; });
+        if (idx >= 0) users[idx] = Object.assign({}, users[idx], userObj);
+        else users.push(userObj);
+        saveUsersList(users);
+      }
+
       async function handleAuthSubmit(e) {
         e.preventDefault();
         clearAuthMessages();
@@ -2776,84 +2916,164 @@
           return;
         }
 
-        const users = getUsersList();
-        const pwHash = await hashSecret(password);
+        const submitBtn = document.getElementById('auth-submit-btn');
+        const origLabel = submitBtn.textContent;
+        submitBtn.disabled = true;
+        submitBtn.textContent = state.authMode === 'signup' ? 'Creating account...' : 'Logging in...';
 
-        if (state.authMode === 'signup') {
-          if (!name) {
-            showAuthError('Enter your name to create an account.');
-            return;
-          }
-          if (users.some(function (u) { return u.emailKey === emailKey; })) {
-            showAuthError('An account with that email already exists. Try Log In.');
-            return;
-          }
+        try {
+          const pwHash = await hashSecret(password);
 
-          const guestExpenses = !state.currentUser ? state.expenses.slice() : [];
-          const guestSettings = !state.currentUser ? Object.assign({}, state.settings) : null;
+          if (state.authMode === 'signup') {
+            if (!name) {
+              showAuthError('Enter your name to create an account.');
+              return;
+            }
 
-          const now = Date.now();
-          const newUser = {
-            id: generateId(),
-            name: name,
-            email: emailRaw,
-            emailKey: emailKey,
-            pwHash: pwHash,
-            resetRequested: false,
-            resetRequestedAt: null,
-            adminResetCode: null,
-            createdAt: now,
-            lastActiveAt: now
-          };
+            // Check cloud database first so emails stay unique across all devices
+            let cloudExisting = null;
+            try {
+              cloudExisting = await sbFetchUser(emailKey);
+            } catch (cloudErr) {
+              console.warn('Cloud check skipped (offline?):', cloudErr);
+            }
 
-          users.push(newUser);
-          saveUsersList(users);
-          saveSession(newUser.id);
+            const localUsers = getUsersList();
+            if (cloudExisting || localUsers.some(function (u) { return u.emailKey === emailKey; })) {
+              showAuthError('An account with that email already exists. Try Log In.');
+              return;
+            }
 
-          state.currentUser = { id: newUser.id, name: newUser.name, email: newUser.email };
-          loadProfileData();
+            const guestExpenses = !state.currentUser ? state.expenses.slice() : [];
+            const guestSettings = !state.currentUser ? Object.assign({}, state.settings) : {
+              currency: '৳', monthlyBudget: 15000, theme: 'dark'
+            };
 
-          if (guestExpenses.length > 0) {
+            const now = Date.now();
+            const nowIso = new Date(now).toISOString();
+            const newUser = {
+              id: emailKey,
+              name: name,
+              email: emailKey,
+              emailKey: emailKey,
+              pwHash: pwHash,
+              resetRequested: false,
+              resetRequestedAt: null,
+              adminResetCode: null,
+              createdAt: now,
+              lastActiveAt: now
+            };
+
+            // Save to Supabase cloud database
+            try {
+              await sbRequest('POST', '', {
+                email: emailKey,
+                name: name,
+                pw_hash: pwHash,
+                reset_requested: false,
+                admin_reset_code: null,
+                expenses: guestExpenses,
+                settings: guestSettings,
+                created_at: nowIso,
+                last_active_at: nowIso
+              }, { 'Prefer': 'return=minimal' });
+            } catch (postErr) {
+              showAuthError('Could not save account to cloud: ' + (postErr.message || 'Check connection'));
+              return;
+            }
+
+            upsertLocalUserCache(newUser);
+            saveSession(newUser.id);
+
+            state.currentUser = { id: newUser.id, name: newUser.name, email: newUser.email };
+            loadProfileData();
             state.expenses = guestExpenses;
-            saveExpenses(true);
-          }
-          if (guestSettings) {
             state.settings = guestSettings;
+            saveExpenses(true);
             saveSettings(true);
+
+            applyTheme(state.settings.theme);
+            syncSettingsForm();
+            renderAll();
+            closeModal('modal-auth');
+            if (isAdminUser(state.currentUser)) fetchAdminUsersFromCloud(false);
+            showToast(isAdminUser(state.currentUser) ? 'Welcome, Admin ' + newUser.name + '!' : 'Account created & synced!');
+          } else {
+            // Log In: check Supabase cloud first, fallback to local cache if offline
+            let remote = null;
+            let cloudReachable = true;
+            try {
+              remote = await sbFetchUser(emailKey);
+            } catch (cloudErr) {
+              cloudReachable = false;
+              console.warn('Cloud login fallback to local:', cloudErr);
+            }
+
+            const localMatch = getUsersList().find(function (u) { return u.emailKey === emailKey; });
+            const activeRecord = remote
+              ? {
+                  id: emailKey,
+                  name: remote.name,
+                  email: remote.email,
+                  emailKey: emailKey,
+                  pwHash: remote.pw_hash,
+                  resetRequested: Boolean(remote.reset_requested),
+                  adminResetCode: remote.admin_reset_code || null,
+                  createdAt: remote.created_at ? new Date(remote.created_at).getTime() : Date.now(),
+                  lastActiveAt: Date.now()
+                }
+              : (!cloudReachable ? localMatch : null);
+
+            if (!activeRecord) {
+              showAuthError('No account found for "' + emailRaw + '". Switch to Sign Up to create one.');
+              return;
+            }
+            if (activeRecord.pwHash !== pwHash) {
+              showAuthError('Incorrect password or PIN. Tap "Forgot password?" to recover.');
+              return;
+            }
+
+            upsertLocalUserCache(activeRecord);
+            saveSession(activeRecord.id);
+            state.currentUser = { id: activeRecord.id, name: activeRecord.name, email: activeRecord.email };
+            loadProfileData();
+
+            if (remote) {
+              if (Array.isArray(remote.expenses)) {
+                state.expenses = remote.expenses.map(sanitizeExpense).filter(Boolean);
+                saveExpenses(true);
+              }
+              if (remote.settings && typeof remote.settings === 'object') {
+                if (typeof remote.settings.currency === 'string' && remote.settings.currency) {
+                  state.settings.currency = remote.settings.currency;
+                }
+                if (typeof remote.settings.monthlyBudget === 'number' && remote.settings.monthlyBudget >= 0) {
+                  state.settings.monthlyBudget = remote.settings.monthlyBudget;
+                }
+                if (remote.settings.theme === 'dark' || remote.settings.theme === 'light') {
+                  state.settings.theme = remote.settings.theme;
+                }
+                saveSettings(true);
+              }
+              sbRequest('PATCH', '?email=eq.' + encodeURIComponent(emailKey), {
+                last_active_at: new Date().toISOString()
+              }).catch(function () {});
+            }
+
+            applyTheme(state.settings.theme);
+            syncSettingsForm();
+            renderAll();
+            closeModal('modal-auth');
+            if (isAdminUser(state.currentUser)) fetchAdminUsersFromCloud(false);
+            showToast(isAdminUser(state.currentUser) ? 'Admin access unlocked' : 'Logged in as ' + activeRecord.name);
           }
-
-
-          applyTheme(state.settings.theme);
-          syncSettingsForm();
-          renderAll();
-          closeModal('modal-auth');
-          showToast(isAdminUser(state.currentUser) ? 'Welcome, Admin ' + newUser.name + '!' : 'Welcome, ' + newUser.name + '!');
-        } else {
-          const match = users.find(function (u) { return u.emailKey === emailKey; });
-          if (!match) {
-            showAuthError('No account found for "' + emailRaw + '". Switch to Sign Up to create one.');
-            return;
-          }
-          if (match.pwHash !== pwHash) {
-            showAuthError('Incorrect password or PIN. Tap "Forgot password?" to recover.');
-            return;
-          }
-
-          match.lastActiveAt = Date.now();
-          saveUsersList(users);
-          saveSession(match.id);
-
-          state.currentUser = { id: match.id, name: match.name, email: match.email };
-          loadProfileData();
-          applyTheme(state.settings.theme);
-          syncSettingsForm();
-          renderAll();
-          closeModal('modal-auth');
-          showToast(isAdminUser(state.currentUser) ? 'Admin access unlocked' : 'Logged in as ' + match.name);
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = origLabel;
         }
       }
 
-      function handleForgotLookup() {
+      async function handleForgotLookup() {
         clearAuthMessages();
         const emailRaw = document.getElementById('forgot-email').value.trim();
         const emailKey = emailRaw.toLowerCase();
@@ -2861,31 +3081,39 @@
           showAuthError('Enter a valid email address (e.g. you@gmail.com).');
           return;
         }
-        const users = getUsersList();
-        const match = users.find(function (u) { return u.emailKey === emailKey; });
-        if (!match) {
-          showAuthError('No account found for "' + emailRaw + '" on this device.');
-          document.getElementById('forgot-step-2').classList.add('hidden');
-          return;
-        }
 
-        state.forgotTargetEmailKey = match.emailKey;
-        document.getElementById('forgot-admin-code').value = '';
-        document.getElementById('forgot-new-pw').value = '';
-        document.getElementById('forgot-step-2').classList.remove('hidden');
-        showAuthInfo('Account found for ' + match.name + '. Request a reset from the admin or enter your 6-digit Admin Reset Code below.');
+        const btn = document.getElementById('btn-forgot-lookup');
+        btn.disabled = true;
+        btn.textContent = '...';
+        try {
+          let match = null;
+          try {
+            match = await sbFetchUser(emailKey);
+          } catch (err) {
+            match = getUsersList().find(function (u) { return u.emailKey === emailKey; });
+          }
+
+          if (!match) {
+            showAuthError('No account found for "' + emailRaw + '".');
+            document.getElementById('forgot-step-2').classList.add('hidden');
+            return;
+          }
+
+          state.forgotTargetEmailKey = emailKey;
+          document.getElementById('forgot-admin-code').value = '';
+          document.getElementById('forgot-new-pw').value = '';
+          document.getElementById('forgot-step-2').classList.remove('hidden');
+          showAuthInfo('Account found for ' + match.name + '. Tap Step 1 to notify ' + ADMIN_EMAIL + ', or enter your 6-digit Admin Code in Step 2.');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Find';
+        }
       }
 
       async function handleForgotResetSubmit() {
         clearAuthMessages();
         if (!state.forgotTargetEmailKey) {
           showAuthError('Find your account first.');
-          return;
-        }
-        const users = getUsersList();
-        const user = users.find(function (u) { return u.emailKey === state.forgotTargetEmailKey; });
-        if (!user) {
-          showAuthError('Account no longer exists.');
           return;
         }
 
@@ -2900,40 +3128,88 @@
           showAuthError('New password or PIN must be at least 4 characters.');
           return;
         }
-        if (!user.adminResetCode || adminCode !== String(user.adminResetCode)) {
-          showAuthError('Invalid 6-digit Admin Reset Code. Tap "Request Account Reset from Admin" above.');
-          return;
+
+        const btn = document.getElementById('btn-forgot-reset-submit');
+        btn.disabled = true;
+        btn.textContent = 'Verifying...';
+        try {
+          const emailKey = state.forgotTargetEmailKey;
+          let remote = null;
+          try {
+            remote = await sbFetchUser(emailKey);
+          } catch (err) {}
+
+          const localUsers = getUsersList();
+          const localUser = localUsers.find(function (u) { return u.emailKey === emailKey; });
+          const expectedCode = remote ? remote.admin_reset_code : (localUser ? localUser.adminResetCode : null);
+
+          if (!expectedCode || adminCode !== String(expectedCode)) {
+            showAuthError('Invalid 6-digit Admin Reset Code. Ask ' + ADMIN_EMAIL + ' to generate one in the Admin Console.');
+            return;
+          }
+
+          const newHash = await hashSecret(newPw);
+          if (remote) {
+            await sbRequest('PATCH', '?email=eq.' + encodeURIComponent(emailKey), {
+              pw_hash: newHash,
+              reset_requested: false,
+              reset_requested_at: null,
+              admin_reset_code: null
+            });
+          }
+          if (localUser) {
+            localUser.pwHash = newHash;
+            localUser.resetRequested = false;
+            localUser.resetRequestedAt = null;
+            localUser.adminResetCode = null;
+            saveUsersList(localUsers);
+          }
+
+          state.authMode = 'login';
+          syncAuthModalUI();
+          document.getElementById('auth-email').value = emailKey;
+          document.getElementById('auth-password').value = '';
+          showAuthInfo('Password updated in cloud! Log in now with your new password.');
+        } catch (err) {
+          showAuthError('Could not reset password: ' + (err.message || 'Check internet connection'));
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Reset Password with Code';
         }
-
-        user.pwHash = await hashSecret(newPw);
-        user.resetRequested = false;
-        user.resetRequestedAt = null;
-        user.adminResetCode = null;
-        saveUsersList(users);
-
-        state.authMode = 'login';
-        syncAuthModalUI();
-        document.getElementById('auth-email').value = user.email;
-        document.getElementById('auth-password').value = '';
-        showAuthInfo('Password updated! Log in now with your new password.');
       }
 
-      function handleRequestAdminReset() {
+      async function handleRequestAdminReset() {
         clearAuthMessages();
         if (!state.forgotTargetEmailKey) return;
-        const users = getUsersList();
-        const user = users.find(function (u) { return u.emailKey === state.forgotTargetEmailKey; });
-        if (!user) return;
+        const emailKey = state.forgotTargetEmailKey;
+        const btn = document.getElementById('btn-request-admin-reset');
+        btn.disabled = true;
+        btn.textContent = 'Sending request...';
 
-        user.resetRequested = true;
-        user.resetRequestedAt = Date.now();
-        saveUsersList(users);
+        try {
+          const nowIso = new Date().toISOString();
+          await sbRequest('PATCH', '?email=eq.' + encodeURIComponent(emailKey), {
+            reset_requested: true,
+            reset_requested_at: nowIso
+          });
 
-        // Saved locally so Admin Console shows pending reset badge immediately
+          const users = getUsersList();
+          const localUser = users.find(function (u) { return u.emailKey === emailKey; });
+          if (localUser) {
+            localUser.resetRequested = true;
+            localUser.resetRequestedAt = Date.now();
+            saveUsersList(users);
+          }
 
-        showAuthInfo(
-          'Reset request logged for ' + ADMIN_EMAIL + '! Once the admin gives you a 6-digit Reset Code (or sets a temporary password), enter it above.'
-        );
+          showAuthInfo(
+            'Reset request sent to ' + ADMIN_EMAIL + '! Once the admin generates a 6-digit code (or sets a temporary password) in the Admin Console, enter it below.'
+          );
+        } catch (err) {
+          showAuthError('Could not send request: ' + (err.message || 'Check internet connection'));
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Request Account Reset from Admin';
+        }
       }
 
       function handleLogout() {
@@ -2965,27 +3241,43 @@
         }
         card.classList.remove('hidden');
 
-        const localUsers = getUsersList();
         const mergedMap = {};
 
-        localUsers.forEach(function (u) {
+        // Seed with local cache first
+        getUsersList().forEach(function (u) {
           const stats = getUserExpenseStats(u.id);
           mergedMap[u.emailKey] = {
-            id: u.id,
-            name: u.name,
             email: u.email,
             emailKey: u.emailKey,
+            name: u.name,
             createdAt: u.createdAt,
             lastActiveAt: u.lastActiveAt || u.createdAt,
             expenseCount: stats.count,
             totalSpent: stats.total,
             resetRequested: Boolean(u.resetRequested),
-            adminResetCode: u.adminResetCode || null,
-            source: 'local'
+            adminResetCode: u.adminResetCode || null
           };
         });
 
-        // Local registered users directory
+        // Overlay live cloud rows from Supabase
+        (state.cloud.adminUsers || []).forEach(function (ru) {
+          const key = String(ru.email || '').trim().toLowerCase();
+          if (!key) return;
+          const exps = Array.isArray(ru.expenses) ? ru.expenses : [];
+          let total = 0;
+          exps.forEach(function (e) { total += Number(e.amount) || 0; });
+          mergedMap[key] = {
+            email: ru.email,
+            emailKey: key,
+            name: ru.name || key.split('@')[0],
+            createdAt: ru.created_at ? new Date(ru.created_at).getTime() : null,
+            lastActiveAt: ru.last_active_at ? new Date(ru.last_active_at).getTime() : null,
+            expenseCount: exps.length,
+            totalSpent: total,
+            resetRequested: Boolean(ru.reset_requested),
+            adminResetCode: ru.admin_reset_code || null
+          };
+        });
 
         const allUsers = Object.keys(mergedMap).map(function (k) { return mergedMap[k]; })
           .sort(function (a, b) {
@@ -3021,21 +3313,17 @@
             ? '<span class="badge badge-gold" style="font-size:0.65rem; padding:2px 7px;">Owner</span>'
             : u.resetRequested
               ? '<span class="badge badge-warn" style="font-size:0.65rem; padding:2px 7px;">Reset Requested</span>'
-              : u.source === 'drive'
-                ? '<span class="badge badge-sky" style="font-size:0.65rem; padding:2px 7px;">Drive</span>'
-                : '';
+              : '';
 
-          const spentStr = u.totalSpent !== null ? ' • ' + formatMoney(u.totalSpent) : '';
-          const metaLine = escapeHtml(u.email) + ' • ' + u.expenseCount + ' items' + spentStr + ' • Active ' + formatShortDate(u.lastActiveAt);
+          const metaLine = escapeHtml(u.email) + ' • ' + u.expenseCount + ' items • ' + formatMoney(u.totalSpent) + ' • Active ' + formatShortDate(u.lastActiveAt);
 
-          const actionsHtml = u.source === 'local'
-            ? '<button type="button" class="btn-secondary" data-admin-reset-uid="' + u.id + '" style="padding:6px 10px; font-size:0.74rem;">Recover</button>' +
-              (!isOwner
-                ? '<button type="button" class="tx-action-btn del-btn" data-admin-del-uid="' + u.id + '" aria-label="Remove user">' +
-                    '<svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>' +
-                  '</button>'
-                : '')
-            : '<span class="card-subtitle">Remote device</span>';
+          const actionsHtml =
+            '<button type="button" class="btn-secondary" data-admin-reset-email="' + escapeHtml(u.emailKey) + '" style="padding:6px 10px; font-size:0.74rem;">Recover</button>' +
+            (!isOwner
+              ? '<button type="button" class="tx-action-btn del-btn" data-admin-del-email="' + escapeHtml(u.emailKey) + '" aria-label="Remove user">' +
+                  '<svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>' +
+                '</button>'
+              : '');
 
           return (
             '<div class="admin-user-row' + (u.resetRequested ? ' has-reset' : '') + '">' +
@@ -3052,15 +3340,18 @@
         }).join('');
       }
 
-      function openAdminResetModal(uid) {
-        const users = getUsersList();
-        const user = users.find(function (u) { return u.id === uid; });
-        if (!user) return;
+      function openAdminResetModal(emailKey) {
+        const cloudUser = (state.cloud.adminUsers || []).find(function (u) {
+          return String(u.email || '').toLowerCase() === emailKey;
+        });
+        const localUser = getUsersList().find(function (u) { return u.emailKey === emailKey; });
+        const displayName = (cloudUser && cloudUser.name) || (localUser && localUser.name) || emailKey;
+        const existingCode = (cloudUser && cloudUser.admin_reset_code) || (localUser && localUser.adminResetCode) || '------';
 
-        document.getElementById('admin-reset-uid').value = user.id;
+        document.getElementById('admin-reset-uid').value = emailKey;
         document.getElementById('admin-reset-user-label').textContent =
-          'Recover account for ' + user.name + ' (' + user.email + '). Share a 6-digit code or set a new password directly.';
-        document.getElementById('admin-reset-code-digits').textContent = user.adminResetCode || '------';
+          'Recover account for ' + displayName + ' (' + emailKey + '). Generate a 6-digit code to send them, or set a new password directly in the cloud database.';
+        document.getElementById('admin-reset-code-digits').textContent = existingCode;
         document.getElementById('admin-new-pw').value = '';
         openModal('modal-admin-reset');
       }
@@ -3071,12 +3362,15 @@
 
         const dot = document.getElementById('header-status-dot');
         const statusText = document.getElementById('header-status-text');
-        if (admin) {
+        if (state.cloud.syncing) {
+          dot.className = 'status-dot syncing';
+          statusText.textContent = 'Cloud • Syncing...';
+        } else if (admin) {
           dot.className = 'status-dot admin';
-          statusText.textContent = 'Owner • Admin Active';
+          statusText.textContent = 'Owner • Cloud Connected';
         } else if (loggedIn) {
-          dot.className = 'status-dot';
-          statusText.textContent = state.currentUser.name + ' • Offline Ready';
+          dot.className = 'status-dot drive';
+          statusText.textContent = state.currentUser.name + ' • Cloud Synced';
         } else {
           dot.className = 'status-dot';
           statusText.textContent = 'Offline Ready • Guest Mode';
@@ -3352,6 +3646,7 @@
         } else if (tabName === 'settings') {
           syncSettingsForm();
           renderAccountAndDriveUI();
+          if (isAdminUser(state.currentUser)) fetchAdminUsersFromCloud(false);
         }
 
         window.scrollTo({ top: 0, behavior: 'instant' });
@@ -3876,43 +4171,56 @@
         document.getElementById('btn-forgot-reset-submit').addEventListener('click', handleForgotResetSubmit);
         document.getElementById('btn-request-admin-reset').addEventListener('click', handleRequestAdminReset);
 
-        // Admin Console Events
+        // Admin Console Events (Live Supabase Cloud)
+        document.getElementById('btn-admin-refresh').addEventListener('click', function () {
+          fetchAdminUsersFromCloud(true);
+        });
 
-        document.getElementById('admin-users-list').addEventListener('click', function (e) {
-          const resetBtn = e.target.closest('[data-admin-reset-uid]');
+        document.getElementById('admin-users-list').addEventListener('click', async function (e) {
+          const resetBtn = e.target.closest('[data-admin-reset-email]');
           if (resetBtn) {
-            openAdminResetModal(resetBtn.getAttribute('data-admin-reset-uid'));
+            openAdminResetModal(resetBtn.getAttribute('data-admin-reset-email'));
             return;
           }
-          const delBtn = e.target.closest('[data-admin-del-uid]');
+          const delBtn = e.target.closest('[data-admin-del-email]');
           if (delBtn) {
-            const uid = delBtn.getAttribute('data-admin-del-uid');
-            const users = getUsersList();
-            const target = users.find(function (u) { return u.id === uid; });
-            if (!target || target.emailKey === ADMIN_EMAIL) return;
-            const remaining = users.filter(function (u) { return u.id !== uid; });
-            saveUsersList(remaining);
+            const emailKey = delBtn.getAttribute('data-admin-del-email');
+            if (!emailKey || emailKey === ADMIN_EMAIL) return;
             try {
-              const keys = getDataKeysForId(uid);
-              localStorage.removeItem(keys.expenses);
-              localStorage.removeItem(keys.settings);
-              localStorage.removeItem(keys.drive);
-            } catch (err) {}
-            renderAdminConsole();
-            showToast('Removed account: ' + target.name);
+              await sbRequest('DELETE', '?email=eq.' + encodeURIComponent(emailKey));
+              state.cloud.adminUsers = (state.cloud.adminUsers || []).filter(function (u) {
+                return String(u.email || '').toLowerCase() !== emailKey;
+              });
+              const remaining = getUsersList().filter(function (u) { return u.emailKey !== emailKey; });
+              saveUsersList(remaining);
+              renderAdminConsole();
+              showToast('Deleted user from cloud: ' + emailKey);
+            } catch (err) {
+              showToast('Could not delete user: ' + (err.message || 'offline'));
+            }
           }
         });
 
-        document.getElementById('btn-gen-reset-code').addEventListener('click', function () {
-          const uid = document.getElementById('admin-reset-uid').value;
-          const users = getUsersList();
-          const user = users.find(function (u) { return u.id === uid; });
-          if (!user) return;
+        document.getElementById('btn-gen-reset-code').addEventListener('click', async function () {
+          const emailKey = document.getElementById('admin-reset-uid').value;
+          if (!emailKey) return;
           const code = generateSixDigitCode();
-          user.adminResetCode = code;
-          saveUsersList(users);
-          document.getElementById('admin-reset-code-digits').textContent = code;
-          showToast('6-digit reset code generated');
+          try {
+            await sbRequest('PATCH', '?email=eq.' + encodeURIComponent(emailKey), {
+              admin_reset_code: code
+            });
+            const cu = (state.cloud.adminUsers || []).find(function (u) {
+              return String(u.email || '').toLowerCase() === emailKey;
+            });
+            if (cu) cu.admin_reset_code = code;
+            const users = getUsersList();
+            const lu = users.find(function (u) { return u.emailKey === emailKey; });
+            if (lu) { lu.adminResetCode = code; saveUsersList(users); }
+            document.getElementById('admin-reset-code-digits').textContent = code;
+            showToast('6-digit reset code saved to cloud!');
+          } catch (err) {
+            showToast('Failed to save code: ' + (err.message || 'offline'));
+          }
         });
 
         document.getElementById('btn-copy-reset-code').addEventListener('click', function () {
@@ -3928,23 +4236,35 @@
 
         document.getElementById('admin-direct-reset-form').addEventListener('submit', async function (e) {
           e.preventDefault();
-          const uid = document.getElementById('admin-reset-uid').value;
+          const emailKey = document.getElementById('admin-reset-uid').value;
           const newPw = document.getElementById('admin-new-pw').value;
           if (!newPw || newPw.length < 4) {
             showToast('Password must be at least 4 characters');
             return;
           }
-          const users = getUsersList();
-          const user = users.find(function (u) { return u.id === uid; });
-          if (!user) return;
-          user.pwHash = await hashSecret(newPw);
-          user.resetRequested = false;
-          user.resetRequestedAt = null;
-          user.adminResetCode = null;
-          saveUsersList(users);
-          renderAdminConsole();
-          closeModal('modal-admin-reset');
-          showToast('Password reset for ' + user.name);
+          try {
+            const newHash = await hashSecret(newPw);
+            await sbRequest('PATCH', '?email=eq.' + encodeURIComponent(emailKey), {
+              pw_hash: newHash,
+              reset_requested: false,
+              reset_requested_at: null,
+              admin_reset_code: null
+            });
+            const users = getUsersList();
+            const lu = users.find(function (u) { return u.emailKey === emailKey; });
+            if (lu) {
+              lu.pwHash = newHash;
+              lu.resetRequested = false;
+              lu.resetRequestedAt = null;
+              lu.adminResetCode = null;
+              saveUsersList(users);
+            }
+            await fetchAdminUsersFromCloud(false);
+            closeModal('modal-admin-reset');
+            showToast('Password reset in cloud for ' + emailKey);
+          } catch (err) {
+            showToast('Reset failed: ' + (err.message || 'offline'));
+          }
         });
 
         // Delete Whole Record from Database controls
@@ -3958,28 +4278,33 @@
           openModal('modal-delete-record');
         });
 
-        document.getElementById('confirm-delete-record-btn').addEventListener('click', function () {
+        document.getElementById('confirm-delete-record-btn').addEventListener('click', async function () {
           const keys = getDataKeys();
+          if (state.currentUser && state.currentUser.email) {
+            const emailKey = state.currentUser.email.toLowerCase();
+            try {
+              await sbRequest('DELETE', '?email=eq.' + encodeURIComponent(emailKey));
+            } catch (err) {
+              console.warn('Cloud delete warning:', err);
+            }
+            const remaining = getUsersList().filter(function (u) { return u.emailKey !== emailKey; });
+            saveUsersList(remaining);
+            saveSession(null);
+            state.currentUser = null;
+          }
+
           try {
             localStorage.removeItem(keys.expenses);
             localStorage.removeItem(keys.settings);
             localStorage.removeItem(keys.drive);
           } catch (err) {}
 
-          if (state.currentUser) {
-            const uid = state.currentUser.id;
-            const remaining = getUsersList().filter(function (u) { return u.id !== uid; });
-            saveUsersList(remaining);
-            saveSession(null);
-            state.currentUser = null;
-          }
-
           loadProfileData();
           applyTheme(state.settings.theme);
           syncSettingsForm();
           renderAll();
           closeModal('modal-delete-record');
-          showToast('Your whole record has been deleted');
+          showToast('Your whole record has been deleted from database');
         });
 
         // Shortcut buttons
@@ -4287,6 +4612,10 @@
         syncSettingsForm();
         bindEvents();
         renderAll();
+        if (state.currentUser) {
+          hydrateCurrentUserFromCloud();
+          if (isAdminUser(state.currentUser)) fetchAdminUsersFromCloud(false);
+        }
       });
     })();
   </script>
