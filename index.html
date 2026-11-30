@@ -2279,7 +2279,7 @@
         <div id="forgot-step-2" class="hidden">
           <div class="setup-box" style="margin-top: 0; margin-bottom: 14px;">
             <div class="form-label" style="margin-bottom: 6px;">Step 1 — Ask Admin for Reset</div>
-            <p class="card-subtitle" style="margin-bottom: 10px;">Send a reset request to <span class="code-pill">mubassir257@gmail.com</span>. The admin can either reset your password directly or give you a 6-digit code.</p>
+            <p class="card-subtitle" style="margin-bottom: 10px;">Send a reset request to the admin. They can either reset your password directly or give you a 6-digit code.</p>
             <button type="button" id="btn-request-admin-reset" class="btn-primary" style="padding: 11px 14px; font-size: 0.86rem;">Request Account Reset from Admin</button>
           </div>
 
@@ -2299,7 +2299,7 @@
       </div>
 
       <p id="auth-hint-text" class="card-subtitle" style="margin-top: 12px; text-align: center;">
-        Works offline immediately. Owner account: <span class="code-pill">mubassir257@gmail.com</span>
+        Works offline anytime — even after signing in, your entries stay saved on your device and sync automatically when you're back online.
       </p>
     </div>
   </div>
@@ -3150,7 +3150,7 @@
         try {
           const rows = await sbRequest(
             'GET',
-            '?select=email,name,reset_requested,reset_requested_at,admin_reset_code,expenses,created_at,last_active_at&order=last_active_at.desc'
+            '?select=email,name,reset_requested,reset_requested_at,admin_reset_code,created_at,last_active_at&order=last_active_at.desc'
           );
           if (Array.isArray(rows)) {
             state.cloud.adminUsers = rows;
@@ -3645,7 +3645,7 @@
           document.getElementById('forgot-admin-code').value = '';
           document.getElementById('forgot-new-pw').value = '';
           document.getElementById('forgot-step-2').classList.remove('hidden');
-          showAuthInfo('Account found for ' + match.name + '. Tap Step 1 to notify ' + ADMIN_EMAIL + ', or enter your 6-digit Admin Code in Step 2.');
+          showAuthInfo('Account found for ' + match.name + '. Tap Step 1 to notify the admin, or enter your 6-digit Admin Code in Step 2.');
         } finally {
           btn.disabled = false;
           btn.textContent = 'Find';
@@ -3663,7 +3663,7 @@
         const newPw = document.getElementById('forgot-new-pw').value;
 
         if (!adminCode) {
-          showAuthError('Enter the 6-digit Admin Reset Code provided by ' + ADMIN_EMAIL + '.');
+          showAuthError('Enter the 6-digit Admin Reset Code provided by the admin.');
           return;
         }
         if (!newPw || newPw.length < 4) {
@@ -3686,7 +3686,7 @@
           const expectedCode = remote ? remote.admin_reset_code : (localUser ? localUser.adminResetCode : null);
 
           if (!expectedCode || adminCode !== String(expectedCode)) {
-            showAuthError('Invalid 6-digit Admin Reset Code. Ask ' + ADMIN_EMAIL + ' to generate one in the Admin Console.');
+            showAuthError('Invalid 6-digit Admin Reset Code. Ask the admin to generate a new code.');
             return;
           }
 
@@ -3744,7 +3744,7 @@
           }
 
           showAuthInfo(
-            'Reset request sent to ' + ADMIN_EMAIL + '! Once the admin generates a 6-digit code (or sets a temporary password) in the Admin Console, enter it below.'
+            'Reset request sent to the admin! Once they generate a 6-digit code (or set a temporary password), enter it below.'
           );
         } catch (err) {
           showAuthError('Could not send request: ' + (err.message || 'Check internet connection'));
@@ -3769,7 +3769,12 @@
       function formatShortDate(ts) {
         if (!ts) return '—';
         try {
-          return new Date(ts).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+          return new Date(ts).toLocaleString('en-US', {
+            month: 'short',
+            day: 'numeric',
+            hour: 'numeric',
+            minute: '2-digit'
+          });
         } catch (e) {
           return '—';
         }
@@ -3859,7 +3864,7 @@
               ? '<span class="badge badge-warn" style="font-size:0.65rem; padding:2px 7px;">Reset Requested</span>'
               : '';
 
-          const metaLine = escapeHtml(u.email) + ' • ' + u.expenseCount + ' items • ' + formatMoney(u.totalSpent) + ' • Active ' + formatShortDate(u.lastActiveAt);
+          const metaLine = escapeHtml(u.email) + ' • Last active ' + formatShortDate(u.lastActiveAt);
 
           const actionsHtml =
             '<button type="button" class="btn-secondary" data-admin-reset-email="' + escapeHtml(u.emailKey) + '" style="padding:6px 10px; font-size:0.74rem;">Recover</button>' +
