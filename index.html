@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
-  <title>TukTak — Daily Income &amp; Expense Ledger</title>
+  <title>TukTak</title>
 
   <!-- Mobile Web App / PWA Meta Tags -->
   <meta name="application-name" content="TukTak" />
@@ -1433,7 +1433,7 @@
        9. RESPONSIVE BREAKPOINTS (360px Mobile -> Tablet -> Desktop)
        ===================================================================== */
     @media (min-width: 640px) {
-      .filter-bar { grid-template-columns: 1fr 200px; }
+      .filter-bar { grid-template-columns: 1fr 165px 150px; }
       .breakdown-layout { grid-template-columns: 208px 1fr; }
     }
 
@@ -2343,10 +2343,305 @@
       font-size: 0.8125rem !important;
     }
 
+
+    /* Custom DD-MMM-YY Date Button & Calendar Picker Modal */
+    .date-trigger-btn {
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: var(--radius-pill);
+      background: var(--input-bg);
+      border: 1px solid transparent;
+      color: var(--text);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+    .date-trigger-btn:hover { background: var(--surface-hover); }
+    .date-trigger-btn:focus-visible { border-color: var(--accent); }
+
+    .cal-quick-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .cal-quick-btn {
+      flex: 1;
+      min-height: 44px;
+      border-radius: var(--radius-pill);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+    .cal-quick-btn:hover { background: var(--surface-hover); }
+
+    .cal-nav-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .cal-selects-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      min-width: 0;
+    }
+    .cal-select {
+      min-height: 44px;
+      padding: 0 10px;
+      border-radius: 10px;
+      background: var(--input-bg);
+      border: 1px solid transparent;
+      color: var(--text);
+      font-size: 0.875rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .cal-select:focus { border-color: var(--accent); outline: none; }
+    .cal-weekdays, .cal-days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+    }
+    .cal-weekdays {
+      margin-bottom: 6px;
+    }
+    .cal-weekday {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      padding: 4px 0;
+    }
+    .cal-day-btn {
+      min-height: 44px;
+      width: 100%;
+      border-radius: 10px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text);
+      background: transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cal-day-btn:hover { background: var(--surface-hover); }
+    .cal-day-btn.other-month { color: var(--text-muted); opacity: 0.45; }
+    .cal-day-btn.is-today {
+      box-shadow: inset 0 0 0 1.5px var(--accent);
+      color: var(--accent);
+    }
+    .cal-day-btn.is-selected {
+      background: var(--accent);
+      color: var(--accent-text);
+      font-weight: 700;
+      box-shadow: none;
+    }
+
+
+    /* Spending (--danger) vs Income (--accent) visual distinction */
+    .tx-amount.expense, .hero-stat-val.spent-val { color: var(--danger); }
+    .tx-amount.income, .hero-stat-val.income-val { color: var(--accent); }
+    #add-type-bar .seg-opt-btn[data-add-jump="expense"].active { color: var(--danger); }
+    #add-type-bar .seg-opt-btn[data-add-jump="income"].active { color: var(--accent); }
+    #section-add-expense .add-inline-btn { background: var(--danger); color: var(--danger-text); }
+
+
+    /* Fast GPU-only Launch Splash Animation (~600ms, auto-removes from DOM) */
+    .launch-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      opacity: 1;
+      transition: opacity 220ms ease;
+      will-change: opacity;
+    }
+    .launch-splash.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .splash-mark {
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: splashPop 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .splash-bar {
+      transform-origin: left center;
+      animation: splashBar 280ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
+    }
+    .splash-stem-l {
+      animation: splashStem 260ms cubic-bezier(0.22, 1, 0.36, 1) 150ms both;
+    }
+    .splash-stem-r {
+      animation: splashStem 260ms cubic-bezier(0.22, 1, 0.36, 1) 210ms both;
+    }
+    .splash-wordmark {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--text);
+      animation: splashText 260ms ease 180ms both;
+    }
+    @keyframes splashPop {
+      from { opacity: 0; transform: scale(0.88); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+    @keyframes splashBar {
+      from { opacity: 0; transform: scaleX(0); }
+      to   { opacity: 1; transform: scaleX(1); }
+    }
+    @keyframes splashStem {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes splashText {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .launch-splash { display: none !important; }
+    }
+
+
+    /* Privacy Blur (0ms CSS-only toggle) */
+    body.privacy-blur .hero-balance-val,
+    body.privacy-blur .hero-stat-val,
+    body.privacy-blur .tx-amount,
+    body.privacy-blur .chart-center-val,
+    body.privacy-blur .bar-amt,
+    body.privacy-blur .date-group-total,
+    body.privacy-blur .budget-remaining,
+    body.privacy-blur .overview-net-val,
+    body.privacy-blur .wallet-bal,
+    body.privacy-blur .due-amt,
+    body.privacy-blur #today-sub {
+      filter: blur(7px);
+      user-select: none;
+    }
+
+    /* Recent Note Suggestions (1-tap chips) */
+    .note-suggest-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .note-suggest-chip {
+      min-height: 36px;
+      padding: 0 12px;
+      border-radius: var(--radius-pill);
+      background: var(--input-bg);
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      font-weight: 500;
+      max-width: 180px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .note-suggest-chip:hover { color: var(--text); background: var(--surface-hover); }
+
+    /* Compact Wallet Select on Add Form */
+    .wallet-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .wallet-select-compact {
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: var(--radius-pill);
+      background: var(--input-bg);
+      border: 1px solid transparent;
+      color: var(--text);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .wallet-select-compact:focus { border-color: var(--accent); outline: none; }
+
+    /* Overview Past-Month Navigator & Comparison */
+    .ov-month-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding: 4px 6px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+    .ov-month-label {
+      font-size: 0.9375rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .ov-month-compare {
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+    .ov-month-compare.better { color: var(--accent); }
+    .ov-month-compare.worse { color: var(--danger); }
+
+    /* Wallets & Dues Summary Grid */
+    .mini-summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .mini-stat-box {
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+    .mini-stat-lbl { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 2px; }
+    .mini-stat-val { font-size: 1.125rem; font-weight: 700; }
+
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
+  <!-- Fast Launch Splash Overlay (auto-removed after ~780ms) -->
+  <div id="launch-splash" class="launch-splash" aria-hidden="true">
+    <div class="splash-mark">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none">
+        <rect class="splash-bar" x="3" y="4" width="18" height="4" rx="2" fill="var(--accent)"/>
+        <rect class="splash-stem-l" x="6.5" y="10" width="4" height="10" rx="2" fill="var(--text)"/>
+        <rect class="splash-stem-r" x="13.5" y="10" width="4" height="10" rx="2" fill="var(--text)"/>
+      </svg>
+    </div>
+    <div class="splash-wordmark">TukTak</div>
+  </div>
 
   <!-- =======================================================================
        TOP HEADER
@@ -2384,6 +2679,10 @@
       </nav>
 
       <div class="header-right-actions">
+        <button type="button" id="header-privacy-btn" class="profile-icon-btn" aria-pressed="false" aria-label="Hide amounts">
+          <svg id="header-icon-eye-open" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <svg id="header-icon-eye-off" class="hidden" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88"/></svg>
+        </button>
         <button type="button" id="header-theme-btn" class="profile-icon-btn" aria-pressed="true" aria-label="Dark mode on">
           <svg id="header-icon-sun" class="hidden" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>
           <svg id="header-icon-moon" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z"/></svg>
@@ -2438,7 +2737,7 @@
           </div>
           <div class="hero-stat-col">
             <span class="hero-stat-lbl">Spent</span>
-            <span id="val-hero-spent" class="hero-stat-val tabular-nums">৳0</span>
+            <span id="val-hero-spent" class="hero-stat-val spent-val tabular-nums">৳0</span>
           </div>
         </div>
       </div>
@@ -2468,6 +2767,14 @@
          ===================================================================== -->
     <section id="panel-add" class="tab-panel active" aria-label="Add transaction">
 
+      <!-- Recurring Due Banner (shown only when 1+ recurring items are due) -->
+      <div id="recurring-due-banner" class="soft-banner hidden" role="status">
+        <div class="soft-banner-text" id="recurring-due-text">1 recurring item due</div>
+        <div class="soft-banner-actions">
+          <button type="button" id="btn-recurring-due-open" class="btn-secondary" style="min-height:40px; padding:0 12px; font-size:0.8125rem;">Review</button>
+        </div>
+      </div>
+
       <!-- First-run dismissible hint (shown only when 0 entries) -->
       <div id="firstrun-hint" class="firstrun-hint hidden" role="note">
         <span>Enter an amount, pick a category, and tap Add. Tap any entry to edit.</span>
@@ -2484,6 +2791,10 @@
       <div id="section-add-expense" class="entry-card">
         <div class="entry-card-head">
           <h2 class="entry-card-title">Expense</h2>
+          <div style="display:inline-flex; align-items:center; gap:4px;">
+            <select id="exp-wallet-select" class="wallet-select-compact" aria-label="Expense wallet"></select>
+            <button type="button" id="btn-edit-wallets-exp" class="cat-head-btn" aria-label="Manage wallets">Edit</button>
+          </div>
         </div>
 
         <form id="add-expense-form" novalidate>
@@ -2512,9 +2823,16 @@
             </button>
             <button type="submit" id="btn-save-expense" class="btn-primary add-inline-btn" disabled>Add</button>
           </div>
-          <div id="exp-add-hint" class="add-btn-hint">Enter an amount above 0</div>
-
-          <div id="exp-quick-amounts" class="quick-amounts-slim" aria-label="Quick expense amounts"></div>
+          <!-- Note + Custom Date (DD-MMM-YY) above Category -->
+          <div class="note-date-row">
+            <input id="input-note" class="field-input" type="text" maxlength="80" placeholder="Note (optional)" aria-label="Expense note" />
+            <button type="button" id="btn-pick-exp-date" class="date-trigger-btn tabular-nums" aria-label="Pick expense date">
+              <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+              <span id="label-exp-date">01-Dec-26</span>
+            </button>
+            <input id="input-date" type="hidden" required />
+          </div>
+          <div id="exp-note-suggestions" class="note-suggest-row hidden"></div>
 
           <!-- Categories Header + Wrapping Pills -->
           <div class="cat-section-head">
@@ -2529,12 +2847,6 @@
             <p class="empty-desc">No active categories yet.</p>
             <button type="button" id="btn-empty-add-cat" class="btn-secondary" style="margin-top: 10px;">Add category</button>
           </div>
-
-          <!-- Note + Custom Date on ONE row -->
-          <div class="note-date-row">
-            <input id="input-note" class="field-input" type="text" maxlength="80" placeholder="Note (optional)" aria-label="Expense note" />
-            <input id="input-date" class="field-input compact-date-input" type="date" required aria-label="Expense date" />
-          </div>
         </form>
       </div>
 
@@ -2542,6 +2854,10 @@
       <div id="section-add-income" class="entry-card hidden">
         <div class="entry-card-head">
           <h2 class="entry-card-title">Income</h2>
+          <div style="display:inline-flex; align-items:center; gap:4px;">
+            <select id="inc-wallet-select" class="wallet-select-compact" aria-label="Income wallet"></select>
+            <button type="button" id="btn-edit-wallets-inc" class="cat-head-btn" aria-label="Manage wallets">Edit</button>
+          </div>
         </div>
 
         <form id="add-income-form" novalidate>
@@ -2570,9 +2886,16 @@
               </button>
               <button type="submit" id="btn-save-income" class="btn-primary add-inline-btn" disabled>Add</button>
             </div>
-            <div id="inc-add-hint" class="add-btn-hint">Enter an amount above 0</div>
-
-            <div id="inc-quick-amounts" class="quick-amounts-slim" aria-label="Quick income amounts"></div>
+            <!-- Note + Custom Date (DD-MMM-YY) above Category -->
+            <div class="note-date-row">
+              <input id="inc-input-note" class="field-input" type="text" maxlength="80" placeholder="Note (optional)" aria-label="Income note" />
+              <button type="button" id="btn-pick-inc-date" class="date-trigger-btn tabular-nums" aria-label="Pick income date">
+                <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                <span id="label-inc-date">01-Dec-26</span>
+              </button>
+              <input id="inc-input-date" type="hidden" required />
+            </div>
+            <div id="inc-note-suggestions" class="note-suggest-row hidden"></div>
 
             <!-- Categories Header + Wrapping Pills -->
             <div class="cat-section-head">
@@ -2587,12 +2910,6 @@
               <p class="empty-desc">No active income categories yet.</p>
               <button type="button" id="inc-btn-empty-add-cat" class="btn-secondary" style="margin-top: 10px;">Add category</button>
             </div>
-
-          <!-- Note + Custom Date on ONE row -->
-          <div class="note-date-row">
-            <input id="inc-input-note" class="field-input" type="text" maxlength="80" placeholder="Note (optional)" aria-label="Income note" />
-            <input id="inc-input-date" class="field-input compact-date-input" type="date" required aria-label="Income date" />
-          </div>
         </form>
       </div>
 
@@ -2622,6 +2939,10 @@
             <h2 class="card-title" id="overview-title">Breakdown</h2>
             <p class="card-subtitle">Tap any slice or category to inspect</p>
           </div>
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <select id="overview-cat-filter" class="wallet-select-compact" aria-label="Filter overview by category"></select>
+            <select id="overview-wallet-filter" class="wallet-select-compact" aria-label="Filter overview by wallet"></select>
+          </div>
         </div>
 
         <div class="seg-2" id="overview-type-toggle" role="tablist" aria-label="Overview type">
@@ -2641,6 +2962,17 @@
           <button type="button" class="period-pill" data-period="year">Year</button>
           <button type="button" class="period-pill" data-period="all">All</button>
         </div>
+
+        <div id="ov-month-nav" class="ov-month-nav">
+          <button type="button" id="ov-prev-month" class="icon-btn" aria-label="Previous month">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg>
+          </button>
+          <span id="ov-month-label" class="ov-month-label">December 2026</span>
+          <button type="button" id="ov-next-month" class="icon-btn" aria-label="Next month">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
+          </button>
+        </div>
+        <div id="ov-month-compare" class="ov-month-compare hidden"></div>
 
         <div id="ov-7day-card" class="ov-7day-card">
           <div class="ov-7day-head">
@@ -2710,6 +3042,7 @@
               <input id="history-search" class="field-input search-input" type="text" placeholder="Search by note or category..." />
             </div>
             <select id="history-cat-filter" class="field-select" aria-label="Filter by category"></select>
+            <select id="history-wallet-filter" class="field-select" aria-label="Filter by wallet"></select>
           </div>
           <button type="button" id="history-date-chip" class="active-date-chip hidden" aria-label="Clear date filter"></button>
         </div>
@@ -2761,6 +3094,45 @@
             </span>
             <span class="settings-nav-right">
               <span id="settings-val-backup" class="settings-nav-val">0 entries · Never</span>
+              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="color:var(--text-muted); flex-shrink:0;"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
+            </span>
+          </button>
+
+          <button type="button" class="settings-nav-row" data-settings-open="wallets">
+            <span class="settings-nav-left">
+              <span class="settings-nav-icon" aria-hidden="true">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a2.25 2.25 0 00-2.25-2.25H15a3 3 0 11-6 0H5.25A2.25 2.25 0 003 12m18 0v6a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 18v-6m18 0V9M3 12V9m18 0a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 9m18 0V6a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 6v3"/></svg>
+              </span>
+              <span class="settings-nav-title">Wallets</span>
+            </span>
+            <span class="settings-nav-right">
+              <span id="settings-val-wallets" class="settings-nav-val">4 wallets</span>
+              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="color:var(--text-muted); flex-shrink:0;"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
+            </span>
+          </button>
+
+          <button type="button" class="settings-nav-row" data-settings-open="dues">
+            <span class="settings-nav-left">
+              <span class="settings-nav-icon" aria-hidden="true">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5"/></svg>
+              </span>
+              <span class="settings-nav-title">Lent &amp; Borrowed (Baki)</span>
+            </span>
+            <span class="settings-nav-right">
+              <span id="settings-val-dues" class="settings-nav-val">All clear</span>
+              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="color:var(--text-muted); flex-shrink:0;"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
+            </span>
+          </button>
+
+          <button type="button" class="settings-nav-row" data-settings-open="recurring">
+            <span class="settings-nav-left">
+              <span class="settings-nav-icon" aria-hidden="true">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
+              </span>
+              <span class="settings-nav-title">Recurring</span>
+            </span>
+            <span class="settings-nav-right">
+              <span id="settings-val-recurring" class="settings-nav-val">None</span>
               <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="color:var(--text-muted); flex-shrink:0;"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
             </span>
           </button>
@@ -2922,6 +3294,149 @@
               <button type="button" id="btn-export-csv" class="btn-secondary" style="width: 100%;">Export CSV (Excel)</button>
             </div>
             <input type="file" id="json-file-input" accept="application/json,.json" class="hidden" />
+          </div>
+        </div>
+
+        <!-- SUB-VIEW: WALLETS -->
+        <div id="settings-sub-wallets" class="settings-sub-panel hidden">
+          <div class="section-stack">
+            <div class="card">
+              <div class="card-header" style="margin-bottom: 10px;">
+                <p class="card-subtitle">Live balance per wallet</p>
+                <div style="display:inline-flex; gap:6px;">
+                  <button type="button" id="btn-wallets-manage" class="btn-secondary" style="min-height:44px; padding:0 12px; font-size:0.8125rem;">Edit</button>
+                  <button type="button" id="btn-wallets-add" class="btn-secondary" style="min-height:44px; padding:0 12px; font-size:0.8125rem;">+ New</button>
+                </div>
+              </div>
+              <div id="wallets-balance-list" class="tx-list"></div>
+            </div>
+
+            <div class="card">
+              <h3 class="card-title" style="font-size:1rem; margin-bottom:10px;">Transfer between wallets</h3>
+              <form id="wallet-transfer-form" novalidate>
+                <div class="two-col form-group">
+                  <div>
+                    <label for="tr-from-wallet" class="form-label">From</label>
+                    <select id="tr-from-wallet" class="field-select"></select>
+                  </div>
+                  <div>
+                    <label for="tr-to-wallet" class="form-label">To</label>
+                    <select id="tr-to-wallet" class="field-select"></select>
+                  </div>
+                </div>
+                <div class="two-col form-group">
+                  <div>
+                    <label for="tr-amount" class="form-label">Amount</label>
+                    <input id="tr-amount" class="field-input tabular-nums" type="number" inputmode="decimal" step="any" min="0.01" placeholder="500" required />
+                  </div>
+                  <div>
+                    <label for="tr-note" class="form-label">Note (optional)</label>
+                    <input id="tr-note" class="field-input" type="text" maxlength="60" placeholder="Cash out..." />
+                  </div>
+                </div>
+                <button type="submit" class="btn-secondary" style="width:100%;">Record transfer</button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-VIEW: LENT & BORROWED (BAKI) -->
+        <div id="settings-sub-dues" class="settings-sub-panel hidden">
+          <div class="section-stack">
+            <div class="mini-summary-grid">
+              <div class="mini-stat-box">
+                <div class="mini-stat-lbl">You're owed (Lent)</div>
+                <div id="dues-total-lent" class="mini-stat-val tabular-nums due-amt" style="color:var(--accent);">৳0</div>
+              </div>
+              <div class="mini-stat-box">
+                <div class="mini-stat-lbl">You owe (Borrowed)</div>
+                <div id="dues-total-borrowed" class="mini-stat-val tabular-nums due-amt" style="color:var(--danger);">৳0</div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3 class="card-title" style="font-size:1rem; margin-bottom:10px;">Add Baki / Due</h3>
+              <form id="due-form" novalidate>
+                <div class="seg-2" id="due-dir-seg" role="radiogroup" aria-label="Due direction">
+                  <button type="button" class="seg-opt-btn active" data-due-dir="lent">I lent</button>
+                  <button type="button" class="seg-opt-btn" data-due-dir="borrowed">I borrowed</button>
+                </div>
+                <div class="two-col form-group">
+                  <div>
+                    <label for="due-person" class="form-label">Person</label>
+                    <input id="due-person" class="field-input" type="text" maxlength="32" placeholder="Name" required />
+                  </div>
+                  <div>
+                    <label for="due-amount" class="form-label">Amount</label>
+                    <input id="due-amount" class="field-input tabular-nums" type="number" inputmode="decimal" step="any" min="0.01" placeholder="500" required />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="due-note" class="form-label">Note (optional)</label>
+                  <input id="due-note" class="field-input" type="text" maxlength="60" placeholder="Lunch split, ticket..." />
+                </div>
+                <button type="submit" class="btn-secondary" style="width:100%;">Add due</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <h3 class="card-title" style="font-size:1rem; margin-bottom:10px;">Active dues</h3>
+              <div id="dues-list" class="tx-list"></div>
+              <div id="dues-empty" class="empty-state" style="padding:14px 8px;">
+                <p class="empty-desc">No pending dues. All clear!</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-VIEW: RECURRING -->
+        <div id="settings-sub-recurring" class="settings-sub-panel hidden">
+          <div class="section-stack">
+            <div class="card">
+              <h3 class="card-title" style="font-size:1rem; margin-bottom:10px;">Add recurring bill or income</h3>
+              <form id="rec-form" novalidate>
+                <div class="seg-2" id="rec-type-seg" role="radiogroup" aria-label="Recurring type">
+                  <button type="button" class="seg-opt-btn active" data-rec-type="expense">Expense</button>
+                  <button type="button" class="seg-opt-btn" data-rec-type="income">Income</button>
+                </div>
+                <div class="two-col form-group">
+                  <div>
+                    <label for="rec-amount" class="form-label">Amount</label>
+                    <input id="rec-amount" class="field-input tabular-nums" type="number" inputmode="decimal" step="any" min="0.01" placeholder="2500" required />
+                  </div>
+                  <div>
+                    <label for="rec-freq" class="form-label">Repeat</label>
+                    <select id="rec-freq" class="field-select">
+                      <option value="monthly">Monthly</option>
+                      <option value="weekly">Weekly</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="two-col form-group">
+                  <div>
+                    <label for="rec-category" class="form-label">Category</label>
+                    <select id="rec-category" class="field-select"></select>
+                  </div>
+                  <div>
+                    <label for="rec-next-date" class="form-label">Next due date</label>
+                    <input id="rec-next-date" class="field-input" type="date" required />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="rec-note" class="form-label">Label / Note</label>
+                  <input id="rec-note" class="field-input" type="text" maxlength="60" placeholder="Hall mess, Wi-Fi, Tuition..." />
+                </div>
+                <button type="submit" class="btn-secondary" style="width:100%;">Save recurring item</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <h3 class="card-title" style="font-size:1rem; margin-bottom:10px;">Scheduled items</h3>
+              <div id="rec-list" class="tx-list"></div>
+              <div id="rec-empty" class="empty-state" style="padding:14px 8px;">
+                <p class="empty-desc">No recurring items yet.</p>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -3314,9 +3829,15 @@
           <label for="edit-amount" class="form-label">Amount</label>
           <input id="edit-amount" class="field-input tabular-nums" type="number" inputmode="decimal" step="any" min="0.01" required style="font-size: 1.15rem; font-weight: 700;" />
         </div>
-        <div class="form-group">
-          <label for="edit-category" class="form-label">Category</label>
-          <select id="edit-category" class="field-select" required></select>
+        <div class="two-col form-group">
+          <div>
+            <label for="edit-category" class="form-label">Category</label>
+            <select id="edit-category" class="field-select" required></select>
+          </div>
+          <div>
+            <label for="edit-wallet" class="form-label">Wallet</label>
+            <select id="edit-wallet" class="field-select"></select>
+          </div>
         </div>
         <div class="form-group">
           <label for="edit-note" class="form-label">Note</label>
@@ -3601,6 +4122,39 @@
     </div>
   </div>
 
+  <!-- Custom Calendar Date Picker Modal -->
+  <div id="modal-datepicker" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-datepicker-title">
+    <div class="modal-card" style="max-width: 360px;">
+      <div class="modal-head" style="margin-bottom: 12px;">
+        <h3 id="modal-datepicker-title" class="modal-title">Pick date</h3>
+        <button type="button" class="icon-btn" data-close-modal="modal-datepicker" aria-label="Close calendar">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="cal-quick-row">
+        <button type="button" id="cal-btn-today" class="cal-quick-btn">Today</button>
+        <button type="button" id="cal-btn-yesterday" class="cal-quick-btn">Yesterday</button>
+      </div>
+
+      <div class="cal-nav-row">
+        <button type="button" id="cal-prev-month" class="icon-btn" aria-label="Previous month">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg>
+        </button>
+        <div class="cal-selects-wrap">
+          <select id="cal-month-select" class="cal-select" style="flex: 1; min-width: 0;" aria-label="Select month"></select>
+          <select id="cal-year-select" class="cal-select tabular-nums" style="width: 86px;" aria-label="Select year"></select>
+        </div>
+        <button type="button" id="cal-next-month" class="icon-btn" aria-label="Next month">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
+        </button>
+      </div>
+
+      <div id="cal-weekdays" class="cal-weekdays"></div>
+      <div id="cal-days-grid" class="cal-days-grid"></div>
+    </div>
+  </div>
+
   <!-- Install TukTak App Modal (First-Time Users & Manual Instructions) -->
   <div id="modal-install" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-install-title">
     <div class="modal-card">
@@ -3742,6 +4296,7 @@
       }
 
       function getAllCategories(txType) {
+        if (txType === 'wallet') return getWallets();
         if (txType === 'income') return getAllIncomeCategories();
         if (!Array.isArray(state.settings.categories) || state.settings.categories.length === 0) {
           state.settings.categories = cloneDefaultCategories();
@@ -4066,8 +4621,103 @@
           quickAmounts: sanitizeQuickAmounts(null),
           categories: cloneDefaultCategories(),
           incomeCategories: cloneDefaultIncomeCategories(),
+          wallets: cloneDefaultWallets(),
+          dues: [],
+          recurring: [],
           calcHistory: []
         };
+      }
+
+      const DEFAULT_WALLETS = [
+        { id: 'cash', label: 'Cash', name: 'Cash', emoji: '💵', order: 0, archived: false },
+        { id: 'bkash', label: 'bKash', name: 'bKash', emoji: '📱', order: 1, archived: false },
+        { id: 'nagad', label: 'Nagad', name: 'Nagad', emoji: '📲', order: 2, archived: false },
+        { id: 'bank', label: 'Bank', name: 'Bank', emoji: '🏦', order: 3, archived: false }
+      ];
+
+      function cloneDefaultWallets() {
+        return DEFAULT_WALLETS.map(function (w) { return Object.assign({}, w); });
+      }
+
+      function sanitizeWalletList(raw) {
+        if (!Array.isArray(raw) || raw.length === 0) return cloneDefaultWallets();
+        const seen = new Set();
+        const out = [];
+        raw.forEach(function (w, idx) {
+          if (!w || typeof w !== 'object') return;
+          const id = typeof w.id === 'string' && w.id.trim() ? w.id.trim() : ('wal_' + idx + '_' + generateId().slice(0, 6));
+          if (seen.has(id)) return;
+          seen.add(id);
+          const lbl = typeof w.label === 'string' && w.label.trim()
+            ? w.label.trim().slice(0, 24)
+            : (typeof w.name === 'string' && w.name.trim() ? w.name.trim().slice(0, 24) : 'Wallet');
+          const emoji = typeof w.emoji === 'string' ? w.emoji.trim() : '';
+          const order = typeof w.order === 'number' && isFinite(w.order) ? w.order : idx;
+          out.push({
+            id: id,
+            label: lbl,
+            name: lbl,
+            emoji: emoji,
+            order: order,
+            archived: Boolean(w.archived)
+          });
+        });
+        if (out.length === 0) return cloneDefaultWallets();
+        out.sort(function (a, b) { return a.order - b.order; });
+        out.forEach(function (w, i) { w.order = i; });
+        return out;
+      }
+
+      function getActiveWallets() {
+        return getWallets().filter(function (w) { return !w.archived; }).sort(function (a, b) { return a.order - b.order; });
+      }
+
+      function sanitizeDuesList(raw) {
+        if (!Array.isArray(raw)) return [];
+        return raw.filter(function (d) {
+          return d && typeof d === 'object' && typeof d.person === 'string' && d.person.trim() && isFinite(Number(d.amount)) && Number(d.amount) > 0;
+        }).map(function (d) {
+          return {
+            id: typeof d.id === 'string' && d.id ? d.id : generateId(),
+            person: d.person.trim().slice(0, 32),
+            amount: Math.round(Number(d.amount) * 100) / 100,
+            direction: d.direction === 'borrowed' ? 'borrowed' : 'lent',
+            note: typeof d.note === 'string' ? d.note.trim().slice(0, 60) : '',
+            date: typeof d.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d.date) ? d.date : getTodayStr(),
+            settled: Boolean(d.settled)
+          };
+        });
+      }
+
+      function sanitizeRecurringList(raw) {
+        if (!Array.isArray(raw)) return [];
+        return raw.filter(function (r) {
+          return r && typeof r === 'object' && isFinite(Number(r.amount)) && Number(r.amount) > 0;
+        }).map(function (r) {
+          const t = r.type === 'income' ? 'income' : 'expense';
+          return {
+            id: typeof r.id === 'string' && r.id ? r.id : generateId(),
+            type: t,
+            amount: Math.round(Number(r.amount) * 100) / 100,
+            category: typeof r.category === 'string' && r.category ? r.category : (t === 'income' ? 'inc_other' : 'other'),
+            wallet: typeof r.wallet === 'string' && r.wallet ? r.wallet : 'cash',
+            note: typeof r.note === 'string' ? r.note.trim().slice(0, 60) : '',
+            freq: r.freq === 'weekly' ? 'weekly' : 'monthly',
+            nextDate: typeof r.nextDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.nextDate) ? r.nextDate : getTodayStr()
+          };
+        });
+      }
+
+      function getWallets() {
+        if (!Array.isArray(state.settings.wallets) || state.settings.wallets.length === 0) {
+          state.settings.wallets = cloneDefaultWallets();
+        }
+        return state.settings.wallets;
+      }
+
+      function getWalletById(id) {
+        const list = getWallets();
+        return list.find(function (w) { return w.id === id; }) || list[0];
       }
 
       const DEFAULT_QUICK_AMOUNTS = {
@@ -4118,23 +4768,22 @@
         state.settings.quickAmounts = sanitizeQuickAmounts(parsed.quickAmounts);
         state.settings.categories = sanitizeCategoryList(parsed.categories);
         state.settings.incomeCategories = sanitizeIncomeCategoryList(parsed.incomeCategories);
+        state.settings.wallets = sanitizeWalletList(parsed.wallets);
+        state.settings.dues = sanitizeDuesList(parsed.dues);
+        state.settings.recurring = sanitizeRecurringList(parsed.recurring);
         state.settings.budgets = migrateLegacyBudget(parsed);
         state.settings.calcHistory = sanitizeCalcHistoryList(parsed.calcHistory);
       }
 
       function ensureValidSelectedCategory() {
         const active = getActiveCategories('expense');
-        if (active.length === 0) {
+        if (state.selectedCategory && !active.some(function (c) { return c.id === state.selectedCategory; })) {
           state.selectedCategory = null;
-        } else if (!active.some(function (c) { return c.id === state.selectedCategory; })) {
-          state.selectedCategory = active[0].id;
         }
 
         const activeInc = getActiveCategories('income');
-        if (activeInc.length === 0) {
+        if (state.selectedIncomeCategory && !activeInc.some(function (c) { return c.id === state.selectedIncomeCategory; })) {
           state.selectedIncomeCategory = null;
-        } else if (!activeInc.some(function (c) { return c.id === state.selectedIncomeCategory; })) {
-          state.selectedIncomeCategory = activeInc[0].id;
         }
       }
 
@@ -4159,6 +4808,9 @@
           quickAmounts: { expense: [50, 100, 200, 500, 1000], income: [500, 1000, 2000, 5000, 10000] },
           categories: cloneDefaultCategories(),
           incomeCategories: cloneDefaultIncomeCategories(),
+          wallets: cloneDefaultWallets(),
+          dues: [],
+          recurring: [],
           calcHistory: []
         },
         backupMeta: {
@@ -4170,15 +4822,22 @@
           adminUsers: []
         },
         activeTab: 'add',
-        selectedCategory: 'food',
-        selectedIncomeCategory: 'inc_tuition',
+        selectedCategory: null,
+        selectedIncomeCategory: null,
         managingCatType: 'expense',
         calcTargetType: 'expense',
         overviewType: 'expense',
         overviewPeriod: 'month',
+        overviewYear: new Date().getFullYear(),
+        overviewMonth: new Date().getMonth(),
+        dueDir: 'lent',
+        recType: 'expense',
         highlightedCat: null,
         searchQuery: '',
+        overviewWalletFilter: 'all',
+        overviewCatFilter: 'all',
         historyTypeFilter: 'all',
+        historyWalletFilter: 'all',
         categoryFilter: 'all',
         historyDateFilter: '',
         historyLimit: 50,
@@ -4471,12 +5130,8 @@
           saveExpenses(true);
           saveSettings(true);
         }
-        try {
-          const lastExp = localStorage.getItem('tuktak_last_cat_expense_v1');
-          const lastInc = localStorage.getItem('tuktak_last_cat_income_v1');
-          if (lastExp) state.selectedCategory = lastExp;
-          if (lastInc) state.selectedIncomeCategory = lastInc;
-        } catch (err) {}
+        state.selectedCategory = null;
+        state.selectedIncomeCategory = null;
         ensureValidSelectedCategory();
 
         try {
@@ -4532,21 +5187,27 @@
         if (!item || typeof item !== 'object') return null;
         const amount = Number(item.amount);
         if (!isFinite(amount) || amount <= 0) return null;
-        const txType = item.type === 'income' ? 'income' : 'expense';
+        const txType = item.type === 'income' ? 'income' : (item.type === 'transfer' ? 'transfer' : 'expense');
         const dateStr = typeof item.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item.date)
           ? item.date
           : getTodayStr();
-        return {
+        const obj = {
           id: typeof item.id === 'string' && item.id ? item.id : generateId(),
           type: txType,
           amount: Math.round(amount * 100) / 100,
           category: typeof item.category === 'string' && item.category.trim()
             ? item.category.trim()
-            : (txType === 'income' ? 'inc_other' : 'other'),
+            : (txType === 'income' ? 'inc_other' : (txType === 'transfer' ? 'transfer' : 'other')),
+          wallet: typeof item.wallet === 'string' && item.wallet.trim() ? item.wallet.trim() : 'cash',
           note: typeof item.note === 'string' ? item.note.trim().slice(0, 80) : '',
           date: dateStr,
           createdAt: typeof item.createdAt === 'number' ? item.createdAt : Date.now()
         };
+        if (txType === 'transfer') {
+          obj.fromWallet = typeof item.fromWallet === 'string' && item.fromWallet ? item.fromWallet : 'cash';
+          obj.toWallet = typeof item.toWallet === 'string' && item.toWallet ? item.toWallet : 'bkash';
+        }
+        return obj;
       }
 
       function generateId() {
@@ -5339,6 +6000,101 @@
         return state.settings.currency + formatted;
       }
 
+      const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const FULL_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+      const SHORT_WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+      function formatShortDMY(dateStr) {
+        const d = parseLocalDate(dateStr || getTodayStr());
+        const dd = String(d.getDate()).padStart(2, '0');
+        const mmm = SHORT_MONTHS[d.getMonth()] || 'Jan';
+        const yy = String(d.getFullYear()).slice(-2);
+        return dd + '-' + mmm + '-' + yy;
+      }
+
+      function syncDateButtonLabels() {
+        const expVal = document.getElementById('input-date').value || getTodayStr();
+        const incVal = document.getElementById('inc-input-date').value || getTodayStr();
+        const expLbl = document.getElementById('label-exp-date');
+        const incLbl = document.getElementById('label-inc-date');
+        if (expLbl) expLbl.textContent = formatShortDMY(expVal);
+        if (incLbl) incLbl.textContent = formatShortDMY(incVal);
+      }
+
+      let calTargetInputId = 'input-date';
+      let calViewYear = new Date().getFullYear();
+      let calViewMonth = new Date().getMonth();
+
+      function renderCalendarGrid() {
+        const mSel = document.getElementById('cal-month-select');
+        const ySel = document.getElementById('cal-year-select');
+        const wdWrap = document.getElementById('cal-weekdays');
+        const daysWrap = document.getElementById('cal-days-grid');
+        if (!mSel || !ySel || !wdWrap || !daysWrap) return;
+
+        if (mSel.options.length === 0) {
+          mSel.innerHTML = FULL_MONTHS.map(function (name, idx) {
+            return '<option value="' + idx + '">' + name + '</option>';
+          }).join('');
+        }
+        mSel.value = String(calViewMonth);
+
+        const nowY = new Date().getFullYear();
+        const minY = Math.min(nowY - 10, calViewYear - 2);
+        const maxY = Math.max(nowY + 5, calViewYear + 2);
+        let yOpts = '';
+        for (let y = maxY; y >= minY; y--) {
+          yOpts += '<option value="' + y + '">' + y + '</option>';
+        }
+        ySel.innerHTML = yOpts;
+        ySel.value = String(calViewYear);
+        const weekStart = [0, 1, 6].indexOf(Number(state.settings.weekStartsOn)) !== -1 ? Number(state.settings.weekStartsOn) : 0;
+
+        let wdHtml = '';
+        for (let i = 0; i < 7; i++) {
+          wdHtml += '<div class="cal-weekday">' + SHORT_WEEKDAYS[(weekStart + i) % 7] + '</div>';
+        }
+        wdWrap.innerHTML = wdHtml;
+
+        const firstOfMonth = new Date(calViewYear, calViewMonth, 1);
+        const leadDays = (firstOfMonth.getDay() - weekStart + 7) % 7;
+        const startDate = new Date(calViewYear, calViewMonth, 1 - leadDays);
+        const todayStr = getTodayStr();
+        const selectedStr = (document.getElementById(calTargetInputId) || {}).value || todayStr;
+
+        let cellsHtml = '';
+        for (let i = 0; i < 42; i++) {
+          const cellDate = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + i);
+          const ds = getTodayStr(cellDate);
+          const isOther = cellDate.getMonth() !== calViewMonth;
+          const isTodayCell = ds === todayStr;
+          const isSel = ds === selectedStr;
+          let cls = 'cal-day-btn tabular-nums';
+          if (isOther) cls += ' other-month';
+          if (isTodayCell) cls += ' is-today';
+          if (isSel) cls += ' is-selected';
+          cellsHtml += '<button type="button" class="' + cls + '" data-cal-pick="' + ds + '" aria-label="' + formatShortDMY(ds) + '">' + cellDate.getDate() + '</button>';
+        }
+        daysWrap.innerHTML = cellsHtml;
+      }
+
+      function openCustomDatePicker(inputId) {
+        calTargetInputId = inputId;
+        const cur = (document.getElementById(inputId) || {}).value || getTodayStr();
+        const d = parseLocalDate(cur);
+        calViewYear = d.getFullYear();
+        calViewMonth = d.getMonth();
+        renderCalendarGrid();
+        openModal('modal-datepicker');
+      }
+
+      function setPickedDate(dateStr) {
+        const input = document.getElementById(calTargetInputId);
+        if (input) input.value = dateStr;
+        syncDateButtonLabels();
+        closeModal('modal-datepicker');
+      }
+
       function formatGroupDate(dateStr) {
         const today = getTodayStr();
         const yestDate = new Date();
@@ -5545,6 +6301,8 @@
           renderSummary();
           renderRecentToday();
         } else if (tabName === 'overview') {
+          populateOverviewCategoryFilter();
+          populateWalletDropdowns();
           renderOverview();
         } else if (tabName === 'history') {
           renderHistory();
@@ -5630,21 +6388,7 @@
         });
       }
 
-      function renderQuickAmounts() {
-        const qa = sanitizeQuickAmounts(state.settings.quickAmounts);
-        const expWrap = document.getElementById('exp-quick-amounts');
-        if (expWrap) {
-          expWrap.innerHTML = qa.expense.map(function (v) {
-            return '<button type="button" class="quick-chip tabular-nums" data-quick="' + v + '">+' + v + '</button>';
-          }).join('');
-        }
-        const incWrap = document.getElementById('inc-quick-amounts');
-        if (incWrap) {
-          incWrap.innerHTML = qa.income.map(function (v) {
-            return '<button type="button" class="quick-chip tabular-nums" data-inc-quick="' + v + '">+' + v + '</button>';
-          }).join('');
-        }
-      }
+      function renderQuickAmounts() {}
 
       function renderFirstRunHint() {
         const el = document.getElementById('firstrun-hint');
@@ -5718,21 +6462,15 @@
         renderCategoryChipsFor('income');
         const expIn = document.getElementById('input-amount');
         const expBtn = document.getElementById('btn-save-expense');
-        const expHint = document.getElementById('exp-add-hint');
         if (expIn && expBtn) {
           const v = parseFloat(expIn.value);
-          const ok = isFinite(v) && v > 0;
-          expBtn.disabled = !(ok && state.selectedCategory);
-          if (expHint) expHint.textContent = !state.selectedCategory ? 'Pick a category' : (!ok ? 'Enter an amount above 0' : '');
+          expBtn.disabled = !(isFinite(v) && v > 0 && state.selectedCategory);
         }
         const incIn = document.getElementById('inc-input-amount');
         const incBtn = document.getElementById('btn-save-income');
-        const incHint = document.getElementById('inc-add-hint');
         if (incIn && incBtn) {
           const v = parseFloat(incIn.value);
-          const ok = isFinite(v) && v > 0;
-          incBtn.disabled = !(ok && state.selectedIncomeCategory);
-          if (incHint) incHint.textContent = !state.selectedIncomeCategory ? 'Pick a category' : (!ok ? 'Enter an amount above 0' : '');
+          incBtn.disabled = !(isFinite(v) && v > 0 && state.selectedIncomeCategory);
         }
       }
 
@@ -5782,8 +6520,30 @@
         document.getElementById('edit-category').innerHTML = editOpts;
       }
 
+      function populateOverviewCategoryFilter() {
+        const sel = document.getElementById('overview-cat-filter');
+        if (!sel) return;
+        const ovType = state.overviewType === 'income' ? 'income' : 'expense';
+        const usedIds = new Set(state.expenses.filter(function (e) {
+          return ovType === 'income' ? e.type === 'income' : (e.type !== 'income' && e.type !== 'transfer');
+        }).map(function (e) { return e.category; }));
+        const cats = getAllCategories(ovType).filter(function (c) { return !c.archived || usedIds.has(c.id); });
+        const opts = cats.map(function (c) {
+          const suffix = c.archived ? ' (archived)' : '';
+          return '<option value="' + escapeHtml(c.id) + '">' + escapeHtml((c.emoji ? c.emoji + ' ' : '') + c.label + suffix) + '</option>';
+        }).join('');
+        sel.innerHTML = '<option value="all">All categories</option>' + opts;
+        if (state.overviewCatFilter !== 'all' && cats.some(function (c) { return c.id === state.overviewCatFilter; })) {
+          sel.value = state.overviewCatFilter;
+        } else {
+          state.overviewCatFilter = 'all';
+          sel.value = 'all';
+        }
+      }
+
       function populateCategoryDropdowns() {
         populateHistoryCategoryFilter();
+        populateOverviewCategoryFilter();
         populateEditCategoryDropdown('expense');
       }
 
@@ -5791,7 +6551,7 @@
         let spent = 0;
         for (let i = 0; i < state.expenses.length; i++) {
           const e = state.expenses[i];
-          if (e.type === 'income') continue; // Budgets apply to expenses only
+          if (e.type === 'income' || e.type === 'transfer') continue; // Budgets apply to expenses only
           if (b.target !== 'overall' && e.category !== b.target) continue;
           if (isDateInPeriod(e.date, b.period, b.startDate, b.endDate)) {
             spent += e.amount;
@@ -5822,10 +6582,257 @@
         for (let i = 0; i < state.expenses.length; i++) {
           const e = state.expenses[i];
           if (!isDateInPeriod(e.date, period, startDate, endDate)) continue;
+          if (e.type === 'transfer') continue;
           if (e.type === 'income') income += e.amount;
           else spent += e.amount;
         }
         return { income: income, spent: spent, net: income - spent };
+      }
+
+      /* ---------------- 6-Feature Helpers: Privacy, Notes, Wallets, Dues, Recurring ---------------- */
+      function applyPrivacyBlur(enabled) {
+        document.body.classList.toggle('privacy-blur', Boolean(enabled));
+        const btn = document.getElementById('header-privacy-btn');
+        const openI = document.getElementById('header-icon-eye-open');
+        const offI = document.getElementById('header-icon-eye-off');
+        if (btn) {
+          btn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+          btn.setAttribute('aria-label', enabled ? 'Show amounts' : 'Hide amounts');
+        }
+        if (openI && offI) {
+          openI.classList.toggle('hidden', Boolean(enabled));
+          offI.classList.toggle('hidden', !enabled);
+        }
+      }
+
+      function renderNoteSuggestions(txType) {
+        const isInc = txType === 'income';
+        const wrap = document.getElementById(isInc ? 'inc-note-suggestions' : 'exp-note-suggestions');
+        if (!wrap) return;
+        const catId = isInc ? state.selectedIncomeCategory : state.selectedCategory;
+        if (!catId) {
+          wrap.innerHTML = '';
+          wrap.classList.add('hidden');
+          return;
+        }
+        const seen = new Set();
+        const recent = [];
+        const sorted = state.expenses.slice().sort(function (a, b) { return b.createdAt - a.createdAt; });
+        for (let i = 0; i < sorted.length && recent.length < 3; i++) {
+          const e = sorted[i];
+          if (e.type === 'transfer') continue;
+          if ((isInc ? e.type !== 'income' : e.type === 'income') || e.category !== catId) continue;
+          const n = (e.note || '').trim();
+          if (!n || seen.has(n.toLowerCase())) continue;
+          seen.add(n.toLowerCase());
+          recent.push(n);
+        }
+        if (recent.length === 0) {
+          wrap.innerHTML = '';
+          wrap.classList.add('hidden');
+          return;
+        }
+        wrap.classList.remove('hidden');
+        wrap.innerHTML = recent.map(function (note) {
+          return '<button type="button" class="note-suggest-chip" data-suggest-note="' + escapeHtml(note) + '" data-suggest-for="' + txType + '">' + escapeHtml(note) + '</button>';
+        }).join('');
+      }
+
+      function populateWalletDropdowns() {
+        const active = getActiveWallets();
+        const all = getWallets();
+        const usedIds = new Set();
+        state.expenses.forEach(function (e) {
+          if (e.wallet) usedIds.add(e.wallet);
+          if (e.fromWallet) usedIds.add(e.fromWallet);
+          if (e.toWallet) usedIds.add(e.toWallet);
+        });
+
+        const activeOpts = (active.length > 0 ? active : all).map(function (w) {
+          const lbl = w.label || w.name;
+          return '<option value="' + escapeHtml(w.id) + '">' + escapeHtml((w.emoji ? w.emoji + ' ' : '') + lbl) + '</option>';
+        }).join('');
+
+        ['exp-wallet-select', 'inc-wallet-select', 'tr-from-wallet', 'tr-to-wallet'].forEach(function (id) {
+          const el = document.getElementById(id);
+          if (!el) return;
+          const prev = el.value;
+          el.innerHTML = activeOpts;
+          if (prev && active.some(function (w) { return w.id === prev; })) el.value = prev;
+          else if (id === 'tr-to-wallet' && active.length > 1) el.value = active[1].id;
+        });
+
+        const visibleForFilter = all.filter(function (w) { return !w.archived || usedIds.has(w.id); });
+        const filterOpts = visibleForFilter.map(function (w) {
+          const lbl = (w.label || w.name) + (w.archived ? ' (archived)' : '');
+          return '<option value="' + escapeHtml(w.id) + '">' + escapeHtml((w.emoji ? w.emoji + ' ' : '') + lbl) + '</option>';
+        }).join('');
+
+        const editEl = document.getElementById('edit-wallet');
+        if (editEl) {
+          const prev = editEl.value;
+          editEl.innerHTML = filterOpts;
+          if (prev && visibleForFilter.some(function (w) { return w.id === prev; })) editEl.value = prev;
+        }
+
+        const ovEl = document.getElementById('overview-wallet-filter');
+        if (ovEl) {
+          ovEl.innerHTML = '<option value="all">All wallets</option>' + filterOpts;
+          ovEl.value = visibleForFilter.some(function (w) { return w.id === state.overviewWalletFilter; }) ? state.overviewWalletFilter : 'all';
+        }
+
+        const hiEl = document.getElementById('history-wallet-filter');
+        if (hiEl) {
+          hiEl.innerHTML = '<option value="all">All wallets</option>' + filterOpts;
+          hiEl.value = visibleForFilter.some(function (w) { return w.id === state.historyWalletFilter; }) ? state.historyWalletFilter : 'all';
+        }
+      }
+
+      function computeWalletBalances() {
+        const map = {};
+        getWallets().forEach(function (w) { map[w.id] = 0; });
+        state.expenses.forEach(function (e) {
+          if (e.type === 'transfer') {
+            if (map[e.fromWallet] !== undefined) map[e.fromWallet] -= e.amount;
+            if (map[e.toWallet] !== undefined) map[e.toWallet] += e.amount;
+          } else {
+            const wid = e.wallet || 'cash';
+            if (map[wid] === undefined) map[wid] = 0;
+            map[wid] += (e.type === 'income' ? e.amount : -e.amount);
+          }
+        });
+        return map;
+      }
+
+      function renderWalletsSubView() {
+        const listEl = document.getElementById('wallets-balance-list');
+        if (!listEl) return;
+        const bals = computeWalletBalances();
+        const showWals = getWallets().filter(function (w) { return !w.archived || (bals[w.id] || 0) !== 0; });
+        listEl.innerHTML = showWals.map(function (w) {
+          const v = bals[w.id] || 0;
+          const cls = v < 0 ? 'expense' : (v > 0 ? 'income' : '');
+          return (
+            '<div class="tx-item">' +
+              '<div class="tx-left">' +
+                '<div class="tx-icon" aria-hidden="true">' + escapeHtml(w.emoji || '💳') + '</div>' +
+                '<div class="tx-info"><div class="tx-title">' + escapeHtml(w.name) + '</div></div>' +
+              '</div>' +
+              '<div class="tx-right"><span class="tx-amount wallet-bal ' + cls + ' tabular-nums">' + formatSignedNet(v) + '</span></div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      function renderDuesSubView() {
+        const list = Array.isArray(state.settings.dues) ? state.settings.dues : [];
+        const active = list.filter(function (d) { return !d.settled; });
+        let lentSum = 0, borSum = 0;
+        active.forEach(function (d) {
+          if (d.direction === 'borrowed') borSum += d.amount;
+          else lentSum += d.amount;
+        });
+        const lEl = document.getElementById('dues-total-lent');
+        const bEl = document.getElementById('dues-total-borrowed');
+        if (lEl) lEl.textContent = formatMoney(lentSum);
+        if (bEl) bEl.textContent = formatMoney(borSum);
+
+        const listEl = document.getElementById('dues-list');
+        const emptyEl = document.getElementById('dues-empty');
+        if (!listEl || !emptyEl) return;
+        if (active.length === 0) {
+          listEl.innerHTML = '';
+          emptyEl.classList.remove('hidden');
+          return;
+        }
+        emptyEl.classList.add('hidden');
+        listEl.innerHTML = active.map(function (d) {
+          const isBor = d.direction === 'borrowed';
+          const meta = (isBor ? 'You owe' : 'Owes you') + (d.note ? ' · ' + d.note : '') + ' · ' + formatShortDMY(d.date);
+          return (
+            '<div class="tx-item">' +
+              '<div class="tx-left">' +
+                '<div class="tx-info">' +
+                  '<div class="tx-title">' + escapeHtml(d.person) + '</div>' +
+                  '<div class="tx-meta">' + escapeHtml(meta) + '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="tx-right">' +
+                '<span class="tx-amount due-amt ' + (isBor ? 'expense' : 'income') + ' tabular-nums">' + (isBor ? '-' : '+') + formatMoney(d.amount) + '</span>' +
+                '<button type="button" class="btn-secondary" data-due-settle="' + escapeHtml(d.id) + '" style="min-height:44px; padding:0 10px; font-size:0.75rem;">Settled</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      function advanceRecurringDate(dateStr, freq) {
+        const d = parseLocalDate(dateStr || getTodayStr());
+        if (freq === 'weekly') d.setDate(d.getDate() + 7);
+        else d.setMonth(d.getMonth() + 1);
+        return getTodayStr(d);
+      }
+
+      function renderRecurringBanner() {
+        const banner = document.getElementById('recurring-due-banner');
+        const txt = document.getElementById('recurring-due-text');
+        if (!banner || !txt) return;
+        const today = getTodayStr();
+        const due = (state.settings.recurring || []).filter(function (r) { return r.nextDate <= today; });
+        if (due.length === 0) {
+          banner.classList.add('hidden');
+          return;
+        }
+        txt.textContent = due.length + (due.length === 1 ? ' recurring item due today' : ' recurring items due');
+        banner.classList.remove('hidden');
+      }
+
+      function populateRecurringCategorySelect() {
+        const sel = document.getElementById('rec-category');
+        if (!sel) return;
+        const cats = getActiveCategories(state.recType || 'expense');
+        sel.innerHTML = cats.map(function (c) {
+          return '<option value="' + escapeHtml(c.id) + '">' + escapeHtml((c.emoji ? c.emoji + ' ' : '') + c.label) + '</option>';
+        }).join('');
+      }
+
+      function renderRecurringSubView() {
+        populateRecurringCategorySelect();
+        const list = Array.isArray(state.settings.recurring) ? state.settings.recurring : [];
+        const listEl = document.getElementById('rec-list');
+        const emptyEl = document.getElementById('rec-empty');
+        if (!listEl || !emptyEl) return;
+        if (list.length === 0) {
+          listEl.innerHTML = '';
+          emptyEl.classList.remove('hidden');
+          return;
+        }
+        emptyEl.classList.add('hidden');
+        const today = getTodayStr();
+        listEl.innerHTML = list.map(function (r) {
+          const cat = getCategoryById(r.category, r.type);
+          const isDue = r.nextDate <= today;
+          const isInc = r.type === 'income';
+          const title = r.note || cat.label;
+          const meta = (r.freq === 'weekly' ? 'Weekly' : 'Monthly') + ' · Next: ' + formatShortDMY(r.nextDate) + (isDue ? ' (Due)' : '');
+          return (
+            '<div class="tx-item">' +
+              '<div class="tx-left">' +
+                '<div class="tx-info">' +
+                  '<div class="tx-title">' + escapeHtml(title) + '</div>' +
+                  '<div class="tx-meta">' + escapeHtml(meta) + '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="tx-right">' +
+                '<span class="tx-amount ' + (isInc ? 'income' : 'expense') + ' tabular-nums">' + (isInc ? '+' : '-') + formatMoney(r.amount) + '</span>' +
+                '<button type="button" class="btn-secondary" data-rec-log="' + escapeHtml(r.id) + '" style="min-height:44px; padding:0 10px; font-size:0.75rem;">Log</button>' +
+                '<button type="button" class="tx-action-btn del-btn" data-rec-del="' + escapeHtml(r.id) + '" aria-label="Delete recurring">' +
+                  '<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>' +
+                '</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
       }
 
       function renderSummary() {
@@ -5867,15 +6874,15 @@
         const primaryLbl = document.getElementById('hero-primary-label');
         if (flow.income <= 0) {
           if (primaryLbl) primaryLbl.textContent = 'Spent';
-          primaryVal.textContent = formatMoney(flow.spent);
-          primaryVal.classList.remove('negative');
+          primaryVal.textContent = (flow.spent > 0 ? '-' : '') + formatMoney(flow.spent);
+          primaryVal.classList.toggle('negative', flow.spent > 0);
         } else {
           if (primaryLbl) primaryLbl.textContent = 'Balance';
           primaryVal.textContent = formatSignedNet(flow.net);
           primaryVal.classList.toggle('negative', flow.spent > flow.income);
         }
         if (incEl) incEl.textContent = (flow.income > 0 ? '+' : '') + formatMoney(flow.income);
-        if (spentEl) spentEl.textContent = formatMoney(flow.spent);
+        if (spentEl) spentEl.textContent = (flow.spent > 0 ? '-' : '') + formatMoney(flow.spent);
 
         // Show budget bar ONLY if an Overall budget exists; otherwise show no budget row at all
         if (overall && budgetBlock) {
@@ -5918,6 +6925,14 @@
         }
 
         const budgets = Array.isArray(state.settings.budgets) ? state.settings.budgets : [];
+        const vWal = document.getElementById('settings-val-wallets');
+        if (vWal) vWal.textContent = getActiveWallets().length + ' wallets';
+        const activeDues = (state.settings.dues || []).filter(function (d) { return !d.settled; });
+        const vDues = document.getElementById('settings-val-dues');
+        if (vDues) vDues.textContent = activeDues.length > 0 ? (activeDues.length + ' pending') : 'All clear';
+        const recs = state.settings.recurring || [];
+        const vRec = document.getElementById('settings-val-recurring');
+        if (vRec) vRec.textContent = recs.length > 0 ? (recs.length + ' scheduled') : 'None';
         const vBud = document.getElementById('settings-val-budgets');
         if (vBud) vBud.textContent = budgets.length > 0 ? (budgets.length + ' active') : 'None';
 
@@ -5951,7 +6966,7 @@
           const e = state.expenses[i];
           if (e.date !== todayStr) continue;
           if (e.type === 'income') todayIncome += e.amount;
-          else todaySpent += e.amount;
+          else if (e.type !== 'transfer') todaySpent += e.amount;
           todaysAll.push(e);
         }
         const todays = todaysAll
@@ -5962,7 +6977,7 @@
         const emptyEl = document.getElementById('today-empty');
         const subEl = document.getElementById('today-sub');
         if (!listEl || !emptyEl || !subEl) return;
-        subEl.textContent = 'Spent ' + formatMoney(todaySpent) + ' · Income ' + formatMoney(todayIncome) + ' today';
+        subEl.textContent = 'Spent ' + (todaySpent > 0 ? '-' : '') + formatMoney(todaySpent) + ' · Income ' + (todayIncome > 0 ? '+' : '') + formatMoney(todayIncome) + ' today';
 
         if (todays.length === 0) {
           listEl.innerHTML = '';
@@ -5975,12 +6990,40 @@
       }
 
       function renderTxRowHtml(exp) {
+        if (exp.type === 'transfer') {
+          const fw = getWalletById(exp.fromWallet);
+          const tw = getWalletById(exp.toWallet);
+          const title = escapeHtml(fw.name + ' → ' + tw.name);
+          const sub = exp.note ? (exp.note + ' · ' + formatGroupDate(exp.date)) : ('Transfer · ' + formatGroupDate(exp.date));
+          return (
+            '<div class="tx-item">' +
+              '<div class="tx-left">' +
+                '<div class="tx-icon" aria-hidden="true">⇄</div>' +
+                '<div class="tx-info">' +
+                  '<div class="tx-title">' + title + '</div>' +
+                  '<div class="tx-meta">' + escapeHtml(sub) + '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="tx-right">' +
+                '<span class="tx-amount tabular-nums">' + formatMoney(exp.amount) + '</span>' +
+                '<button type="button" class="tx-action-btn del-btn" data-delete-id="' + exp.id + '" aria-label="Delete transfer">' +
+                  '<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>' +
+                '</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }
         const txType = exp.type === 'income' ? 'income' : 'expense';
         const isInc = txType === 'income';
         const cat = getCategoryById(exp.category, txType);
+        const wal = getWalletById(exp.wallet);
         const title = escapeHtml(cat.label);
-        const sub = exp.note ? (exp.note + ' · ' + formatGroupDate(exp.date)) : formatGroupDate(exp.date);
-        const amtText = (isInc ? '+' : '') + formatMoney(exp.amount);
+        const parts = [];
+        if (exp.note) parts.push(exp.note);
+        if (wal) parts.push((wal.emoji ? wal.emoji + ' ' : '') + (wal.label || wal.name));
+        parts.push(formatGroupDate(exp.date));
+        const sub = parts.join(' · ');
+        const amtText = (isInc ? '+' : '-') + formatMoney(exp.amount);
 
         return (
           '<div class="tx-item tx-clickable" data-row-edit-id="' + exp.id + '">' +
@@ -5992,7 +7035,7 @@
               '</div>' +
             '</div>' +
             '<div class="tx-right">' +
-              '<span class="tx-amount' + (isInc ? ' income' : '') + ' tabular-nums">' + amtText + '</span>' +
+              '<span class="tx-amount ' + (isInc ? 'income' : 'expense') + ' tabular-nums">' + amtText + '</span>' +
               '<button type="button" class="tx-action-btn edit-btn" data-edit-id="' + exp.id + '" aria-label="Edit expense">' +
                 '<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z"/></svg>' +
               '</button>' +
@@ -6007,13 +7050,23 @@
       /* -------------------------------------------------------------------
          8. OVERVIEW & PURE INLINE SVG DOUGHNUT CHART
          ------------------------------------------------------------------- */
+      function isInYearMonth(dateStr, year, month) {
+        const d = parseLocalDate(dateStr);
+        return d.getFullYear() === year && d.getMonth() === month;
+      }
+
       function getPeriodExpenses(period, txType) {
+        const wf = state.overviewWalletFilter || 'all';
+        const cf = state.overviewCatFilter || 'all';
         return state.expenses.filter(function (e) {
+          if (e.type === 'transfer') return false;
+          if (wf !== 'all' && (e.wallet || 'cash') !== wf) return false;
+          if (cf !== 'all' && e.category !== cf) return false;
           if (txType === 'income' && e.type !== 'income') return false;
           if (txType === 'expense' && e.type === 'income') return false;
           if (period === 'today') return isToday(e.date);
           if (period === 'week') return isThisWeek(e.date);
-          if (period === 'month') return isThisMonth(e.date);
+          if (period === 'month') return isInYearMonth(e.date, state.overviewYear, state.overviewMonth);
           if (period === 'year') return isThisYear(e.date);
           return true;
         });
@@ -6029,8 +7082,13 @@
           const ds = getTodayStr(d);
           const lbl = d.toLocaleDateString('en-US', { weekday: 'short' }).slice(0, 3);
           let amt = 0;
+          const wf = state.overviewWalletFilter || 'all';
+          const cf = state.overviewType === 'expense' ? (state.overviewCatFilter || 'all') : 'all';
           state.expenses.forEach(function (e) {
-            if (e.type !== 'income' && e.date === ds) amt += e.amount;
+            if (e.type === 'income' || e.type === 'transfer') return;
+            if (wf !== 'all' && (e.wallet || 'cash') !== wf) return;
+            if (cf !== 'all' && e.category !== cf) return;
+            if (e.date === ds) amt += e.amount;
           });
           days.push({ date: ds, label: lbl, amount: amt });
         }
@@ -6072,16 +7130,65 @@
         const titleEl = document.getElementById('overview-title');
         if (titleEl) titleEl.textContent = isInc ? 'Income Breakdown' : 'Spending Breakdown';
 
+        // Month navigator & comparison (shown when Month period is active)
+        const mNav = document.getElementById('ov-month-nav');
+        const mLbl = document.getElementById('ov-month-label');
+        const mComp = document.getElementById('ov-month-compare');
+        if (mNav && mLbl) {
+          const isMonth = state.overviewPeriod === 'month';
+          mNav.classList.toggle('hidden', !isMonth);
+          if (isMonth) {
+            mLbl.textContent = FULL_MONTHS[state.overviewMonth] + ' ' + state.overviewYear;
+          }
+        }
+
         // Net for selected period
         const periodMap = { today: 'day', week: 'week', month: 'month', year: 'year', all: 'all' };
         const periodKey = periodMap[state.overviewPeriod] || 'month';
         let periodIncome = 0;
         let periodSpent = 0;
+        const ovWf = state.overviewWalletFilter || 'all';
         state.expenses.forEach(function (e) {
-          if (periodKey !== 'all' && !isDateInPeriod(e.date, periodKey)) return;
+          if (e.type === 'transfer') return;
+          if (ovWf !== 'all' && (e.wallet || 'cash') !== ovWf) return;
+          if (state.overviewPeriod === 'month') {
+            if (!isInYearMonth(e.date, state.overviewYear, state.overviewMonth)) return;
+          } else if (periodKey !== 'all' && !isDateInPeriod(e.date, periodKey)) return;
           if (e.type === 'income') periodIncome += e.amount;
           else periodSpent += e.amount;
         });
+
+        if (mComp) {
+          if (state.overviewPeriod === 'month') {
+            let prevM = state.overviewMonth - 1;
+            let prevY = state.overviewYear;
+            if (prevM < 0) { prevM = 11; prevY--; }
+            let prevSpent = 0;
+            state.expenses.forEach(function (e) {
+              if (e.type !== 'income' && e.type !== 'transfer' && (ovWf === 'all' || (e.wallet || 'cash') === ovWf) && isInYearMonth(e.date, prevY, prevM)) {
+                prevSpent += e.amount;
+              }
+            });
+            const prevName = SHORT_MONTHS[prevM] + ' ' + prevY;
+            if (prevSpent > 0 || periodSpent > 0) {
+              const diff = periodSpent - prevSpent;
+              mComp.classList.remove('hidden', 'better', 'worse');
+              if (diff < 0) {
+                mComp.classList.add('better');
+                mComp.textContent = 'Spent ' + formatMoney(Math.abs(diff)) + ' less than ' + prevName;
+              } else if (diff > 0) {
+                mComp.classList.add('worse');
+                mComp.textContent = 'Spent ' + formatMoney(diff) + ' more than ' + prevName;
+              } else {
+                mComp.textContent = 'Same spending as ' + prevName;
+              }
+            } else {
+              mComp.classList.add('hidden');
+            }
+          } else {
+            mComp.classList.add('hidden');
+          }
+        }
         const periodNet = periodIncome - periodSpent;
         const netEl = document.getElementById('overview-net-val');
         if (netEl) {
@@ -6247,10 +7354,18 @@
           }
         }
 
+        const walFilter = state.historyWalletFilter || 'all';
         const filtered = state.expenses.filter(function (e) {
-          const eType = e.type === 'income' ? 'income' : 'expense';
+          const eType = e.type === 'income' ? 'income' : (e.type === 'transfer' ? 'transfer' : 'expense');
           if (typeFilter !== 'all' && eType !== typeFilter) return false;
           if (catFilter !== 'all' && e.category !== catFilter) return false;
+          if (walFilter !== 'all') {
+            if (eType === 'transfer') {
+              if (e.fromWallet !== walFilter && e.toWallet !== walFilter) return false;
+            } else if ((e.wallet || 'cash') !== walFilter) {
+              return false;
+            }
+          }
           if (dateFilter && e.date !== dateFilter) return false;
           if (q) {
             const catLabel = getCategoryById(e.category, eType).label.toLowerCase();
@@ -6371,15 +7486,18 @@
       }
 
       function openManageCategoriesModal(txType) {
-        state.managingCatType = txType === 'income' ? 'income' : 'expense';
+        state.managingCatType = txType === 'wallet' ? 'wallet' : (txType === 'income' ? 'income' : 'expense');
+        const t = state.managingCatType;
         document.getElementById('modal-manage-cats-title').textContent =
-          state.managingCatType === 'income' ? 'Income categories' : 'Expense categories';
+          t === 'wallet' ? 'Wallets' : (t === 'income' ? 'Income categories' : 'Expense categories');
+        const addBtn = document.getElementById('btn-manage-add-cat');
+        if (addBtn) addBtn.textContent = t === 'wallet' ? '+ Add wallet' : '+ Add category';
         renderManageCategoriesList();
         openModal('modal-manage-cats');
       }
 
       function renderManageCategoriesList() {
-        const txType = state.managingCatType === 'income' ? 'income' : 'expense';
+        const txType = state.managingCatType || 'expense';
         const active = getActiveCategories(txType);
         const listEl = document.getElementById('manage-cat-list');
         const emptyEl = document.getElementById('manage-cat-empty');
@@ -6427,7 +7545,7 @@
       }
 
       function moveCategoryByDelta(catId, delta) {
-        const txType = state.managingCatType === 'income' ? 'income' : 'expense';
+        const txType = state.managingCatType || 'expense';
         const active = getActiveCategories(txType);
         const idx = active.findIndex(function (c) { return c.id === catId; });
         const target = idx + delta;
@@ -6443,17 +7561,24 @@
         const archived = getAllCategories(t).filter(function (c) { return c.archived; });
         const combined = orderedActive.concat(archived);
         combined.forEach(function (c, i) { c.order = i; });
-        if (t === 'income') state.settings.incomeCategories = combined;
+        if (t === 'wallet') state.settings.wallets = combined;
+        else if (t === 'income') state.settings.incomeCategories = combined;
         else state.settings.categories = combined;
         saveSettings();
         renderManageCategoriesList();
-        renderCategoryChips();
-        populateCategoryDropdowns();
+        if (t === 'wallet') {
+          populateWalletDropdowns();
+          renderWalletsSubView();
+          syncSettingsListValues();
+        } else {
+          renderCategoryChips();
+          populateCategoryDropdowns();
+        }
       }
 
       function openCategoryFormModal(catId, txType) {
-        if (txType) state.managingCatType = txType === 'income' ? 'income' : 'expense';
-        const t = state.managingCatType === 'income' ? 'income' : 'expense';
+        if (txType) state.managingCatType = txType === 'wallet' ? 'wallet' : (txType === 'income' ? 'income' : 'expense');
+        const t = state.managingCatType || 'expense';
         const errBox = document.getElementById('cat-form-error');
         errBox.classList.add('hidden');
         const idInput = document.getElementById('cat-form-id');
@@ -6464,16 +7589,16 @@
         if (catId) {
           const cat = getAllCategories(t).find(function (c) { return c.id === catId; });
           if (!cat) return;
-          titleEl.textContent = t === 'income' ? 'Edit income category' : 'Edit category';
+          titleEl.textContent = t === 'wallet' ? 'Edit wallet' : (t === 'income' ? 'Edit income category' : 'Edit category');
           idInput.value = cat.id;
-          nameInput.value = cat.label;
-          emojiInput.value = cat.emoji;
-          renderEmojiPresetGrid(cat.emoji);
+          nameInput.value = cat.label || cat.name || '';
+          emojiInput.value = cat.emoji || '';
+          renderEmojiPresetGrid(cat.emoji || '');
         } else {
-          titleEl.textContent = t === 'income' ? 'Add income category' : 'Add category';
+          titleEl.textContent = t === 'wallet' ? 'Add wallet' : (t === 'income' ? 'Add income category' : 'Add category');
           idInput.value = '';
           nameInput.value = '';
-          const defEmoji = t === 'income' ? '💵' : '🍽️';
+          const defEmoji = t === 'wallet' ? '💳' : (t === 'income' ? '💵' : '🍽️');
           emojiInput.value = defEmoji;
           renderEmojiPresetGrid(defEmoji);
         }
@@ -6482,11 +7607,12 @@
       }
 
       function openArchiveCategoryModal(catId) {
-        const t = state.managingCatType === 'income' ? 'income' : 'expense';
+        const t = state.managingCatType || 'expense';
         const cat = getAllCategories(t).find(function (c) { return c.id === catId; });
         if (!cat) return;
         state.pendingArchiveCatId = catId;
         const count = state.expenses.filter(function (e) {
+          if (t === 'wallet') return e.wallet === catId || e.fromWallet === catId || e.toWallet === catId;
           return (t === 'income' ? e.type === 'income' : e.type !== 'income') && e.category === catId;
         }).length;
         const desc = document.getElementById('modal-cat-archive-desc');
@@ -6562,7 +7688,7 @@
             const orderedIds = Array.from(listEl.querySelectorAll('.manage-cat-row')).map(function (r) {
               return r.getAttribute('data-manage-cat-id');
             });
-            const t = state.managingCatType === 'income' ? 'income' : 'expense';
+            const t = state.managingCatType || 'expense';
             const active = getActiveCategories(t);
             const map = {};
             active.forEach(function (c) { map[c.id] = c; });
@@ -6969,6 +8095,8 @@
         }
         renderFirstRunHint();
         renderBackupReminderBanner();
+        renderRecurringBanner();
+        if (forceFull) populateWalletDropdowns();
         if (state.activeTab === 'add' || forceFull) {
           renderSummary();
           renderRecentToday();
@@ -7035,6 +8163,9 @@
         document.getElementById('edit-amount').value = exp.amount;
         populateEditCategoryDropdown(txType);
         document.getElementById('edit-category').value = exp.category;
+        populateWalletDropdowns();
+        const ew = document.getElementById('edit-wallet');
+        if (ew) ew.value = exp.wallet || 'cash';
         document.getElementById('edit-note').value = exp.note || '';
         document.getElementById('edit-date').value = exp.date;
         openModal('modal-edit');
@@ -7390,6 +8521,9 @@
         const settingsTitles = {
           account: 'Account',
           backup: 'Backup & Data',
+          wallets: 'Wallets',
+          dues: 'Lent & Borrowed',
+          recurring: 'Recurring',
           budgets: 'Budgets',
           categories: 'Categories',
           appearance: 'Appearance',
@@ -7409,6 +8543,9 @@
           });
           pushNavState('settings-sub', key);
           if (key === 'appearance') renderAppearanceControls();
+          if (key === 'wallets') { populateWalletDropdowns(); renderWalletsSubView(); }
+          if (key === 'dues') renderDuesSubView();
+          if (key === 'recurring') renderRecurringSubView();
           if (key === 'advanced' && isAdminUser(state.currentUser)) {
             fetchAdminUsersFromCloud(false);
           }
@@ -7437,21 +8574,11 @@
           const isInc = txType === 'income';
           const input = document.getElementById(isInc ? 'inc-input-amount' : 'input-amount');
           const btn = document.getElementById(isInc ? 'btn-save-income' : 'btn-save-expense');
-          const hint = document.getElementById(isInc ? 'inc-add-hint' : 'exp-add-hint');
           if (!input || !btn) return;
           const val = parseFloat(input.value);
           const hasAmt = isFinite(val) && val > 0;
           const hasCat = Boolean(isInc ? state.selectedIncomeCategory : state.selectedCategory);
           btn.disabled = !(hasAmt && hasCat);
-          if (hint) {
-            if (!hasCat) {
-              hint.textContent = 'Pick a category';
-            } else if (!hasAmt) {
-              hint.textContent = 'Enter an amount above 0';
-            } else {
-              hint.textContent = '';
-            }
-          }
           if (state.kbActiveType === txType) {
             const kbBtn = document.getElementById('kb-add-bar-btn');
             const kbHint = document.getElementById('kb-add-bar-hint');
@@ -7459,7 +8586,7 @@
               kbBtn.disabled = btn.disabled;
               kbBtn.textContent = isInc ? 'Add income' : 'Add expense';
             }
-            if (kbHint) kbHint.textContent = (hint && hint.textContent) ? hint.textContent : (isInc ? 'Ready to add income' : 'Ready to add expense');
+            if (kbHint) kbHint.textContent = !hasCat ? 'Pick a category' : (isInc ? 'Ready to add income' : 'Ready to add expense');
           }
         }
 
@@ -7568,16 +8695,7 @@
           showToast('Appearance reset');
         });
 
-        // Quick Amount Buttons (delegated) + Clear (Expense & Income)
-        document.getElementById('exp-quick-amounts').addEventListener('click', function (e) {
-          const btn = e.target.closest('[data-quick]');
-          if (!btn) return;
-          const input = document.getElementById('input-amount');
-          const current = parseFloat(input.value) || 0;
-          const addVal = parseFloat(btn.getAttribute('data-quick')) || 0;
-          input.value = current + addVal;
-          syncSaveButtonState('expense');
-        });
+        // Clear Amount (Expense & Income)
 
         document.getElementById('btn-clear-amount').addEventListener('click', function () {
           const input = document.getElementById('input-amount');
@@ -7586,15 +8704,7 @@
           input.focus();
         });
 
-        document.getElementById('inc-quick-amounts').addEventListener('click', function (e) {
-          const btn = e.target.closest('[data-inc-quick]');
-          if (!btn) return;
-          const input = document.getElementById('inc-input-amount');
-          const current = parseFloat(input.value) || 0;
-          const addVal = parseFloat(btn.getAttribute('data-inc-quick')) || 0;
-          input.value = current + addVal;
-          syncSaveButtonState('income');
-        });
+
 
         document.getElementById('inc-btn-clear-amount').addEventListener('click', function () {
           const input = document.getElementById('inc-input-amount');
@@ -7622,20 +8732,24 @@
           const btn = e.target.closest('[data-cat-id]');
           if (!btn) return;
           const nextId = btn.getAttribute('data-cat-id');
-          if (state.selectedCategory === nextId) return;
-          state.selectedCategory = nextId;
-          try { localStorage.setItem('tuktak_last_cat_expense_v1', nextId); } catch (err) {}
           const wrap = document.getElementById('category-chips');
+          const wasSelected = state.selectedCategory === nextId;
           wrap.querySelectorAll('.cat-pill.selected').forEach(function (el) {
             el.classList.remove('selected');
             el.setAttribute('aria-pressed', 'false');
             const chk = el.querySelector('.cat-pill-check');
             if (chk) chk.remove();
           });
-          btn.classList.add('selected');
-          btn.setAttribute('aria-pressed', 'true');
-          btn.insertAdjacentHTML('beforeend', '<span class="cat-pill-check" aria-hidden="true">✓</span>');
+          if (wasSelected) {
+            state.selectedCategory = null;
+          } else {
+            state.selectedCategory = nextId;
+            btn.classList.add('selected');
+            btn.setAttribute('aria-pressed', 'true');
+            btn.insertAdjacentHTML('beforeend', '<span class="cat-pill-check" aria-hidden="true">✓</span>');
+          }
           syncSaveButtonState('expense');
+          renderNoteSuggestions('expense');
         });
 
         document.getElementById('inc-category-chips').addEventListener('click', function (e) {
@@ -7656,20 +8770,24 @@
           const btn = e.target.closest('[data-inc-cat-id]');
           if (!btn) return;
           const nextId = btn.getAttribute('data-inc-cat-id');
-          if (state.selectedIncomeCategory === nextId) return;
-          state.selectedIncomeCategory = nextId;
-          try { localStorage.setItem('tuktak_last_cat_income_v1', nextId); } catch (err) {}
           const wrap = document.getElementById('inc-category-chips');
+          const wasSelected = state.selectedIncomeCategory === nextId;
           wrap.querySelectorAll('.cat-pill.selected').forEach(function (el) {
             el.classList.remove('selected');
             el.setAttribute('aria-pressed', 'false');
             const chk = el.querySelector('.cat-pill-check');
             if (chk) chk.remove();
           });
-          btn.classList.add('selected');
-          btn.setAttribute('aria-pressed', 'true');
-          btn.insertAdjacentHTML('beforeend', '<span class="cat-pill-check" aria-hidden="true">✓</span>');
+          if (wasSelected) {
+            state.selectedIncomeCategory = null;
+          } else {
+            state.selectedIncomeCategory = nextId;
+            btn.classList.add('selected');
+            btn.setAttribute('aria-pressed', 'true');
+            btn.insertAdjacentHTML('beforeend', '<span class="cat-pill-check" aria-hidden="true">✓</span>');
+          }
           syncSaveButtonState('income');
+          renderNoteSuggestions('income');
         });
         document.getElementById('btn-empty-add-cat').addEventListener('click', function () { openCategoryFormModal(null, 'expense'); });
         document.getElementById('inc-btn-empty-add-cat').addEventListener('click', function () { openCategoryFormModal(null, 'income'); });
@@ -7741,13 +8859,13 @@
             return;
           }
 
-          const t = state.managingCatType === 'income' ? 'income' : 'expense';
+          const t = state.managingCatType || 'expense';
           const all = getAllCategories(t);
           const duplicate = all.some(function (c) {
-            return !c.archived && c.id !== editId && c.label.toLowerCase() === name.toLowerCase();
+            return !c.archived && c.id !== editId && (c.label || c.name || '').toLowerCase() === name.toLowerCase();
           });
           if (duplicate) {
-            errBox.textContent = 'A category named "' + name + '" already exists.';
+            errBox.textContent = (t === 'wallet' ? 'A wallet' : 'A category') + ' named "' + name + '" already exists.';
             errBox.classList.remove('hidden');
             return;
           }
@@ -7756,46 +8874,62 @@
             const existing = all.find(function (c) { return c.id === editId; });
             if (existing) {
               existing.label = name;
+              if (t === 'wallet') existing.name = name;
               existing.emoji = emoji;
               saveSettings();
               renderManageCategoriesList();
+              if (t === 'wallet') {
+                populateWalletDropdowns();
+                renderWalletsSubView();
+              }
               renderAll(true);
               closeModal('modal-cat-form');
-              showToast('Category updated');
+              showToast(t === 'wallet' ? 'Wallet updated' : 'Category updated');
             }
           } else {
             const active = getActiveCategories(t);
-            const newCat = {
-              id: (t === 'income' ? 'inc_cat_' : 'cat_') + generateId().slice(0, 8),
-              label: name,
-              emoji: emoji,
-              color: CHART_COLOR_PALETTE[all.length % CHART_COLOR_PALETTE.length],
-              order: active.length,
-              archived: false
-            };
-            all.push(newCat);
+            const newItem = t === 'wallet'
+              ? { id: 'wal_' + generateId().slice(0, 8), label: name, name: name, emoji: emoji, order: active.length, archived: false }
+              : { id: (t === 'income' ? 'inc_cat_' : 'cat_') + generateId().slice(0, 8), label: name, emoji: emoji, color: CHART_COLOR_PALETTE[all.length % CHART_COLOR_PALETTE.length], order: active.length, archived: false };
+            all.push(newItem);
             applyActiveCategoryOrder(getActiveCategories(t), t);
-            if (t === 'income') state.selectedIncomeCategory = newCat.id;
-            else state.selectedCategory = newCat.id;
+            if (t === 'wallet') {
+              populateWalletDropdowns();
+              renderWalletsSubView();
+            } else if (t === 'income') {
+              state.selectedIncomeCategory = newItem.id;
+            } else {
+              state.selectedCategory = newItem.id;
+            }
             renderAll(true);
             closeModal('modal-cat-form');
             showToast('Added "' + name + '"');
           }
         });
 
-        // Confirm Archive Category
+        // Confirm Archive Category / Wallet
         document.getElementById('confirm-cat-archive-btn').addEventListener('click', function () {
-          const t = state.managingCatType === 'income' ? 'income' : 'expense';
+          const t = state.managingCatType || 'expense';
           const cid = state.pendingArchiveCatId;
           state.pendingArchiveCatId = null;
           if (cid) {
             const cat = getAllCategories(t).find(function (c) { return c.id === cid; });
             if (cat) {
+              if (t === 'wallet' && getActiveWallets().length <= 1) {
+                showToast('Keep at least one active wallet');
+                closeModal('modal-cat-archive');
+                return;
+              }
               cat.archived = true;
               applyActiveCategoryOrder(getActiveCategories(t), t);
-              ensureValidSelectedCategory();
+              if (t === 'wallet') {
+                populateWalletDropdowns();
+                renderWalletsSubView();
+              } else {
+                ensureValidSelectedCategory();
+              }
               renderAll(true);
-              showToast('Removed "' + cat.label + '"');
+              showToast('Removed "' + (cat.label || cat.name) + '"');
             }
           }
           closeModal('modal-cat-archive');
@@ -7815,8 +8949,12 @@
             return;
           }
           if (!state.selectedCategory) {
-            showToast('Add a category first');
-            openCategoryFormModal(null, 'expense');
+            if (getActiveCategories('expense').length === 0) {
+              showToast('Add a category first');
+              openCategoryFormModal(null, 'expense');
+            } else {
+              showToast('Pick a category first');
+            }
             return;
           }
 
@@ -7825,6 +8963,7 @@
             type: 'expense',
             amount: amount,
             category: state.selectedCategory,
+            wallet: (document.getElementById('exp-wallet-select') || {}).value || 'cash',
             note: noteEl.value,
             date: dateEl.value || getTodayStr(),
             createdAt: Date.now()
@@ -7863,8 +9002,12 @@
             return;
           }
           if (!state.selectedIncomeCategory) {
-            showToast('Add an income category first');
-            openCategoryFormModal(null, 'income');
+            if (getActiveCategories('income').length === 0) {
+              showToast('Add an income category first');
+              openCategoryFormModal(null, 'income');
+            } else {
+              showToast('Pick a category first');
+            }
             return;
           }
 
@@ -7873,6 +9016,7 @@
             type: 'income',
             amount: amount,
             category: state.selectedIncomeCategory,
+            wallet: (document.getElementById('inc-wallet-select') || {}).value || 'cash',
             note: noteEl.value,
             date: dateEl.value || getTodayStr(),
             createdAt: Date.now()
@@ -7902,6 +9046,14 @@
           const btn = e.target.closest('[data-overview-type]');
           if (!btn) return;
           state.overviewType = btn.getAttribute('data-overview-type');
+          state.overviewCatFilter = 'all';
+          state.highlightedCat = null;
+          populateOverviewCategoryFilter();
+          renderOverview();
+        });
+
+        document.getElementById('overview-cat-filter').addEventListener('change', function (e) {
+          state.overviewCatFilter = e.target.value || 'all';
           state.highlightedCat = null;
           renderOverview();
         });
@@ -8138,6 +9290,266 @@
           }
         });
 
+        // Privacy Blur Toggle
+        document.getElementById('header-privacy-btn').addEventListener('click', function () {
+          const next = !document.body.classList.contains('privacy-blur');
+          applyPrivacyBlur(next);
+          try { localStorage.setItem('tuktak_privacy_blur_v1', next ? '1' : '0'); } catch (e) {}
+        });
+
+        // Recent Note Suggestions tap-to-fill
+        ['exp-note-suggestions', 'inc-note-suggestions'].forEach(function (id) {
+          document.getElementById(id).addEventListener('click', function (e) {
+            const btn = e.target.closest('[data-suggest-note]');
+            if (!btn) return;
+            const note = btn.getAttribute('data-suggest-note');
+            const isInc = btn.getAttribute('data-suggest-for') === 'income';
+            const input = document.getElementById(isInc ? 'inc-input-note' : 'input-note');
+            if (input) input.value = note;
+          });
+        });
+
+        // Wallet Manage / Add + Overview & History Wallet Filters
+        document.getElementById('btn-edit-wallets-exp').addEventListener('click', function () { openManageCategoriesModal('wallet'); });
+        document.getElementById('btn-edit-wallets-inc').addEventListener('click', function () { openManageCategoriesModal('wallet'); });
+        document.getElementById('btn-wallets-manage').addEventListener('click', function () { openManageCategoriesModal('wallet'); });
+        document.getElementById('btn-wallets-add').addEventListener('click', function () { openCategoryFormModal(null, 'wallet'); });
+
+        document.getElementById('overview-wallet-filter').addEventListener('change', function (e) {
+          state.overviewWalletFilter = e.target.value || 'all';
+          state.highlightedCat = null;
+          renderOverview();
+        });
+        document.getElementById('history-wallet-filter').addEventListener('change', function (e) {
+          state.historyWalletFilter = e.target.value || 'all';
+          state.historyLimit = 50;
+          renderHistory();
+        });
+
+        // Overview Past-Month Navigator
+        document.getElementById('ov-prev-month').addEventListener('click', function () {
+          state.overviewMonth--;
+          if (state.overviewMonth < 0) { state.overviewMonth = 11; state.overviewYear--; }
+          state.highlightedCat = null;
+          renderOverview();
+        });
+        document.getElementById('ov-next-month').addEventListener('click', function () {
+          state.overviewMonth++;
+          if (state.overviewMonth > 11) { state.overviewMonth = 0; state.overviewYear++; }
+          state.highlightedCat = null;
+          renderOverview();
+        });
+
+        // Wallet Transfer Submit
+        document.getElementById('wallet-transfer-form').addEventListener('submit', function (e) {
+          e.preventDefault();
+          const fromW = document.getElementById('tr-from-wallet').value;
+          const toW = document.getElementById('tr-to-wallet').value;
+          const amt = parseFloat(document.getElementById('tr-amount').value);
+          const note = document.getElementById('tr-note').value.trim();
+          if (fromW === toW) { showToast('Pick two different wallets'); return; }
+          if (!isFinite(amt) || amt <= 0) { showToast('Enter a valid amount'); return; }
+          const tr = sanitizeExpense({
+            id: generateId(),
+            type: 'transfer',
+            amount: amt,
+            fromWallet: fromW,
+            toWallet: toW,
+            note: note,
+            date: getTodayStr(),
+            createdAt: Date.now()
+          });
+          state.expenses.push(tr);
+          saveExpenses();
+          document.getElementById('tr-amount').value = '';
+          document.getElementById('tr-note').value = '';
+          renderWalletsSubView();
+          showToast('Transferred ' + formatMoney(tr.amount), function () {
+            state.expenses = state.expenses.filter(function (x) { return x.id !== tr.id; });
+            saveExpenses();
+            renderWalletsSubView();
+            showToast('Removed transfer');
+          });
+        });
+
+        // Lent & Borrowed (Dues) Events
+        document.getElementById('due-dir-seg').addEventListener('click', function (e) {
+          const btn = e.target.closest('[data-due-dir]');
+          if (!btn) return;
+          state.dueDir = btn.getAttribute('data-due-dir');
+          document.querySelectorAll('[data-due-dir]').forEach(function (b) {
+            b.classList.toggle('active', b.getAttribute('data-due-dir') === state.dueDir);
+          });
+        });
+        document.getElementById('due-form').addEventListener('submit', function (e) {
+          e.preventDefault();
+          const person = document.getElementById('due-person').value.trim();
+          const amt = parseFloat(document.getElementById('due-amount').value);
+          const note = document.getElementById('due-note').value.trim();
+          if (!person) { showToast('Enter a name'); return; }
+          if (!isFinite(amt) || amt <= 0) { showToast('Enter a valid amount'); return; }
+          if (!Array.isArray(state.settings.dues)) state.settings.dues = [];
+          state.settings.dues.push({
+            id: generateId(),
+            person: person,
+            amount: Math.round(amt * 100) / 100,
+            direction: state.dueDir || 'lent',
+            note: note,
+            date: getTodayStr(),
+            settled: false
+          });
+          saveSettings();
+          document.getElementById('due-person').value = '';
+          document.getElementById('due-amount').value = '';
+          document.getElementById('due-note').value = '';
+          renderDuesSubView();
+          syncSettingsListValues();
+          showToast('Added due for ' + person);
+        });
+        document.getElementById('dues-list').addEventListener('click', function (e) {
+          const btn = e.target.closest('[data-due-settle]');
+          if (!btn) return;
+          const id = btn.getAttribute('data-due-settle');
+          const d = (state.settings.dues || []).find(function (x) { return x.id === id; });
+          if (!d) return;
+          d.settled = true;
+          saveSettings();
+          renderDuesSubView();
+          syncSettingsListValues();
+          showToast('Settled with ' + d.person, function () {
+            d.settled = false;
+            saveSettings();
+            renderDuesSubView();
+            syncSettingsListValues();
+          });
+        });
+
+        // Recurring Events
+        document.getElementById('btn-recurring-due-open').addEventListener('click', function () {
+          switchTab('settings');
+          openSettingsSubView('recurring');
+        });
+        document.getElementById('rec-type-seg').addEventListener('click', function (e) {
+          const btn = e.target.closest('[data-rec-type]');
+          if (!btn) return;
+          state.recType = btn.getAttribute('data-rec-type');
+          document.querySelectorAll('[data-rec-type]').forEach(function (b) {
+            b.classList.toggle('active', b.getAttribute('data-rec-type') === state.recType);
+          });
+          populateRecurringCategorySelect();
+        });
+        document.getElementById('rec-form').addEventListener('submit', function (e) {
+          e.preventDefault();
+          const amt = parseFloat(document.getElementById('rec-amount').value);
+          const cat = document.getElementById('rec-category').value;
+          const freq = document.getElementById('rec-freq').value;
+          const nextDate = document.getElementById('rec-next-date').value || getTodayStr();
+          const note = document.getElementById('rec-note').value.trim();
+          if (!isFinite(amt) || amt <= 0) { showToast('Enter a valid amount'); return; }
+          if (!Array.isArray(state.settings.recurring)) state.settings.recurring = [];
+          state.settings.recurring.push({
+            id: generateId(),
+            type: state.recType || 'expense',
+            amount: Math.round(amt * 100) / 100,
+            category: cat,
+            wallet: 'cash',
+            note: note,
+            freq: freq === 'weekly' ? 'weekly' : 'monthly',
+            nextDate: nextDate
+          });
+          saveSettings();
+          document.getElementById('rec-amount').value = '';
+          document.getElementById('rec-note').value = '';
+          renderRecurringSubView();
+          renderRecurringBanner();
+          syncSettingsListValues();
+          showToast('Added recurring item');
+        });
+        document.getElementById('rec-list').addEventListener('click', function (e) {
+          const logBtn = e.target.closest('[data-rec-log]');
+          if (logBtn) {
+            const id = logBtn.getAttribute('data-rec-log');
+            const r = (state.settings.recurring || []).find(function (x) { return x.id === id; });
+            if (!r) return;
+            const prevNext = r.nextDate;
+            const entry = sanitizeExpense({
+              id: generateId(),
+              type: r.type,
+              amount: r.amount,
+              category: r.category,
+              wallet: r.wallet || 'cash',
+              note: r.note,
+              date: getTodayStr(),
+              createdAt: Date.now()
+            });
+            state.expenses.push(entry);
+            r.nextDate = advanceRecurringDate(r.nextDate, r.freq);
+            saveSettings(true);
+            saveExpenses();
+            renderRecurringSubView();
+            renderRecurringBanner();
+            syncSettingsListValues();
+            const cat = getCategoryById(entry.category, entry.type);
+            const msg = entry.type === 'income'
+              ? ('Received ' + formatMoney(entry.amount) + ' · ' + cat.label)
+              : ('Spent ' + formatMoney(entry.amount) + ' on ' + cat.label);
+            showToast(msg, function () {
+              state.expenses = state.expenses.filter(function (x) { return x.id !== entry.id; });
+              r.nextDate = prevNext;
+              saveSettings(true);
+              saveExpenses();
+              renderRecurringSubView();
+              renderRecurringBanner();
+            });
+            return;
+          }
+          const delBtn = e.target.closest('[data-rec-del]');
+          if (delBtn) {
+            const id = delBtn.getAttribute('data-rec-del');
+            state.settings.recurring = (state.settings.recurring || []).filter(function (x) { return x.id !== id; });
+            saveSettings();
+            renderRecurringSubView();
+            renderRecurringBanner();
+            syncSettingsListValues();
+            showToast('Removed recurring item');
+          }
+        });
+
+        // Custom Calendar Date Picker Events
+        document.getElementById('btn-pick-exp-date').addEventListener('click', function () { openCustomDatePicker('input-date'); });
+        document.getElementById('btn-pick-inc-date').addEventListener('click', function () { openCustomDatePicker('inc-input-date'); });
+        document.getElementById('cal-prev-month').addEventListener('click', function () {
+          calViewMonth--;
+          if (calViewMonth < 0) { calViewMonth = 11; calViewYear--; }
+          renderCalendarGrid();
+        });
+        document.getElementById('cal-month-select').addEventListener('change', function (e) {
+          calViewMonth = Number(e.target.value) || 0;
+          renderCalendarGrid();
+        });
+        document.getElementById('cal-year-select').addEventListener('change', function (e) {
+          calViewYear = Number(e.target.value) || new Date().getFullYear();
+          renderCalendarGrid();
+        });
+        document.getElementById('cal-next-month').addEventListener('click', function () {
+          calViewMonth++;
+          if (calViewMonth > 11) { calViewMonth = 0; calViewYear++; }
+          renderCalendarGrid();
+        });
+        document.getElementById('cal-btn-today').addEventListener('click', function () {
+          setPickedDate(getTodayStr());
+        });
+        document.getElementById('cal-btn-yesterday').addEventListener('click', function () {
+          const d = new Date();
+          d.setDate(d.getDate() - 1);
+          setPickedDate(getTodayStr(d));
+        });
+        document.getElementById('cal-days-grid').addEventListener('click', function (e) {
+          const btn = e.target.closest('[data-cal-pick]');
+          if (!btn) return;
+          setPickedDate(btn.getAttribute('data-cal-pick'));
+        });
+
         // Expense | Income top bar swaps view in place
         document.getElementById('add-type-bar').addEventListener('click', function (e) {
           const btn = e.target.closest('[data-add-jump]');
@@ -8170,8 +9582,10 @@
             state.searchQuery = '';
             state.historyTypeFilter = 'all';
             state.categoryFilter = 'all';
+            state.historyWalletFilter = 'all';
             state.historyDateFilter = '';
             state.historyLimit = 50;
+            populateWalletDropdowns();
             document.getElementById('history-search').value = '';
             populateHistoryCategoryFilter();
             renderHistory();
@@ -8202,6 +9616,7 @@
               type: origType,
               amount: amount,
               category: document.getElementById('edit-category').value,
+              wallet: (document.getElementById('edit-wallet') || {}).value || 'cash',
               note: document.getElementById('edit-note').value,
               date: document.getElementById('edit-date').value,
               createdAt: state.expenses[idx].createdAt
@@ -8539,6 +9954,9 @@
             state.settings.budgets = Array.isArray(st.budgets) ? sanitizeBudgetList(st.budgets) : [];
             state.settings.calcHistory = Array.isArray(st.calcHistory) ? sanitizeCalcHistoryList(st.calcHistory) : [];
             state.settings.quickAmounts = sanitizeQuickAmounts(st.quickAmounts);
+            state.settings.wallets = sanitizeWalletList(st.wallets);
+            state.settings.dues = sanitizeDuesList(st.dues);
+            state.settings.recurring = sanitizeRecurringList(st.recurring);
             state.settings.appearance = sanitizeAppearance(st.appearance, st);
             applyAppearance();
             if (st.theme === 'dark' || st.theme === 'light') applyTheme(st.theme);
@@ -8760,7 +10178,19 @@
         // Non-blocking: Install TukTak is available as an outline row in Settings (no blocking popup on first run)
       }
 
+      function dismissLaunchSplash() {
+        const sp = document.getElementById('launch-splash');
+        if (!sp) return;
+        setTimeout(function () {
+          sp.classList.add('fade-out');
+          setTimeout(function () {
+            if (sp.parentNode) sp.parentNode.removeChild(sp);
+          }, 230);
+        }, 560);
+      }
+
       window.addEventListener('DOMContentLoaded', function () {
+        dismissLaunchSplash();
         registerServiceWorker();
         initInstallExperience();
         state.currentUser = loadSessionUser();
@@ -8769,6 +10199,13 @@
 
         document.getElementById('input-date').value = getTodayStr();
         document.getElementById('inc-input-date').value = getTodayStr();
+        syncDateButtonLabels();
+        const recDateEl = document.getElementById('rec-next-date');
+        if (recDateEl) recDateEl.value = getTodayStr();
+        populateWalletDropdowns();
+        try {
+          if (localStorage.getItem('tuktak_privacy_blur_v1') === '1') applyPrivacyBlur(true);
+        } catch (e) {}
         renderCategoryChips();
         const isTouch = Boolean(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
         const initAmt = document.getElementById('input-amount');
