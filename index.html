@@ -2522,21 +2522,7 @@
     }
 
 
-    /* Privacy Blur (0ms CSS-only toggle) */
-    body.privacy-blur .hero-balance-val,
-    body.privacy-blur .hero-stat-val,
-    body.privacy-blur .tx-amount,
-    body.privacy-blur .chart-center-val,
-    body.privacy-blur .bar-amt,
-    body.privacy-blur .date-group-total,
-    body.privacy-blur .budget-remaining,
-    body.privacy-blur .overview-net-val,
-    body.privacy-blur .wallet-bal,
-    body.privacy-blur .due-amt,
-    body.privacy-blur #today-sub {
-      filter: blur(7px);
-      user-select: none;
-    }
+    /* Privacy Mode uses fixed-width •••• mask (zero digit-length leak) */
 
     /* Recent Note Suggestions (1-tap chips) */
     .note-suggest-row {
@@ -2626,6 +2612,55 @@
     }
     .mini-stat-lbl { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 2px; }
     .mini-stat-val { font-size: 1.125rem; font-weight: 700; }
+
+
+    /* Refined Custom Select Chevron Everywhere (replaces ugly native browser arrow) */
+    .field-select,
+    .wallet-select-compact,
+    .cal-select {
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      padding-right: 34px !important;
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      background-size: 14px 14px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%239E9C94' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    [data-theme="light"] .field-select,
+    [data-theme="light"] .wallet-select-compact,
+    [data-theme="light"] .cal-select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23525049' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
+    }
+    select option {
+      background-color: var(--surface);
+      color: var(--text);
+    }
+
+    /* Refined 2-Column Category + Wallet Filter Row in Overview */
+    .ov-filters-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .ov-filters-row .field-select {
+      width: 100%;
+      min-height: 44px;
+      padding: 0 34px 0 12px !important;
+      border-radius: var(--radius);
+      background-color: var(--input-bg);
+      border: 1px solid var(--border);
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+    .ov-filters-row .field-select:focus {
+      border-color: var(--accent);
+      background-color: var(--surface);
+    }
 
     .hidden { display: none !important; }
   </style>
@@ -2939,15 +2974,16 @@
             <h2 class="card-title" id="overview-title">Breakdown</h2>
             <p class="card-subtitle">Tap any slice or category to inspect</p>
           </div>
-          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-            <select id="overview-cat-filter" class="wallet-select-compact" aria-label="Filter overview by category"></select>
-            <select id="overview-wallet-filter" class="wallet-select-compact" aria-label="Filter overview by wallet"></select>
-          </div>
         </div>
 
         <div class="seg-2" id="overview-type-toggle" role="tablist" aria-label="Overview type">
           <button type="button" class="seg-opt-btn active" data-overview-type="expense">Expense</button>
           <button type="button" class="seg-opt-btn" data-overview-type="income">Income</button>
+        </div>
+
+        <div class="ov-filters-row">
+          <select id="overview-cat-filter" class="field-select" aria-label="Filter overview by category"></select>
+          <select id="overview-wallet-filter" class="field-select" aria-label="Filter overview by wallet"></select>
         </div>
 
         <div class="overview-net-bar" id="overview-net-bar">
@@ -3116,7 +3152,7 @@
               <span class="settings-nav-icon" aria-hidden="true">
                 <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5"/></svg>
               </span>
-              <span class="settings-nav-title">Lent &amp; Borrowed (Baki)</span>
+              <span class="settings-nav-title">Lent &amp; Borrowed</span>
             </span>
             <span class="settings-nav-right">
               <span id="settings-val-dues" class="settings-nav-val">All clear</span>
@@ -3280,7 +3316,8 @@
               <div class="profile-left">
                 <div style="min-width: 0;">
                   <div id="backup-summary-title" class="profile-name">0 entries on this device</div>
-                  <div id="backup-last-time" class="profile-email">Last backup: never</div>
+                  <div id="backup-cloud-status" class="card-subtitle" style="font-size: 0.8125rem; margin-top: 2px;">Cloud backup: Off (sign in for auto-sync)</div>
+                  <div id="backup-last-time" class="profile-email" style="margin-top: 2px;">Last backup: never</div>
                   <div id="backup-last-exact" class="card-subtitle hidden" style="font-size: 0.75rem; margin-top: 2px;"></div>
                 </div>
               </div>
@@ -3355,7 +3392,7 @@
             </div>
 
             <div class="card">
-              <h3 class="card-title" style="font-size:1rem; margin-bottom:10px;">Add Baki / Due</h3>
+              <h3 class="card-title" style="font-size:1rem; margin-bottom:10px;">Add Due</h3>
               <form id="due-form" novalidate>
                 <div class="seg-2" id="due-dir-seg" role="radiogroup" aria-label="Due direction">
                   <button type="button" class="seg-opt-btn active" data-due-dir="lent">I lent</button>
@@ -3371,9 +3408,23 @@
                     <input id="due-amount" class="field-input tabular-nums" type="number" inputmode="decimal" step="any" min="0.01" placeholder="500" required />
                   </div>
                 </div>
-                <div class="form-group">
-                  <label for="due-note" class="form-label">Note (optional)</label>
-                  <input id="due-note" class="field-input" type="text" maxlength="60" placeholder="Lunch split, ticket..." />
+                <div class="two-col form-group">
+                  <div>
+                    <label for="due-category" class="form-label">Category</label>
+                    <select id="due-category" class="field-select"></select>
+                  </div>
+                  <div>
+                    <label for="due-wallet" class="form-label">Wallet</label>
+                    <select id="due-wallet" class="field-select"></select>
+                  </div>
+                </div>
+                <div class="note-date-row" style="margin-top: 0; margin-bottom: 14px;">
+                  <input id="due-note" class="field-input" type="text" maxlength="60" placeholder="Note (optional)" aria-label="Due note" />
+                  <button type="button" id="btn-pick-due-date" class="date-trigger-btn tabular-nums" aria-label="Pick due date">
+                    <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                    <span id="label-due-date">01-Dec-26</span>
+                  </button>
+                  <input id="due-date" type="hidden" required />
                 </div>
                 <button type="submit" class="btn-secondary" style="width:100%;">Add due</button>
               </form>
@@ -3418,9 +3469,13 @@
                     <select id="rec-category" class="field-select"></select>
                   </div>
                   <div>
-                    <label for="rec-next-date" class="form-label">Next due date</label>
-                    <input id="rec-next-date" class="field-input" type="date" required />
+                    <label for="rec-wallet" class="form-label">Wallet</label>
+                    <select id="rec-wallet" class="field-select"></select>
                   </div>
+                </div>
+                <div class="form-group">
+                  <label for="rec-next-date" class="form-label">Next due date</label>
+                  <input id="rec-next-date" class="field-input" type="date" required />
                 </div>
                 <div class="form-group">
                   <label for="rec-note" class="form-label">Label / Note</label>
@@ -3999,9 +4054,15 @@
 
       <form id="budget-form" novalidate>
         <input type="hidden" id="budget-form-editing-target" />
-        <div class="form-group">
-          <label for="budget-form-target" class="form-label">Applies to</label>
-          <select id="budget-form-target" class="field-select"></select>
+        <div class="two-col form-group">
+          <div>
+            <label for="budget-form-target" class="form-label">Category</label>
+            <select id="budget-form-target" class="field-select"></select>
+          </div>
+          <div>
+            <label for="budget-form-wallet" class="form-label">Wallet</label>
+            <select id="budget-form-wallet" class="field-select"></select>
+          </div>
         </div>
 
         <div class="form-group">
@@ -4422,19 +4483,22 @@
 
       function sanitizeBudgetList(rawList) {
         if (!Array.isArray(rawList)) return [];
-        const seenTargets = new Set();
+        const seenKeys = new Set();
         const out = [];
         rawList.forEach(function (b) {
           if (!b || typeof b !== 'object') return;
           const target = typeof b.target === 'string' && b.target.trim() ? b.target.trim() : 'overall';
-          if (seenTargets.has(target)) return;
+          const wallet = typeof b.wallet === 'string' && b.wallet.trim() ? b.wallet.trim() : 'all';
+          const key = target + '::' + wallet;
+          if (seenKeys.has(key)) return;
           const amt = Number(b.amount);
           if (!isFinite(amt) || amt <= 0) return;
           const period = ['day', 'week', 'month', 'year', 'custom'].indexOf(b.period) !== -1 ? b.period : 'month';
-          seenTargets.add(target);
+          seenKeys.add(key);
           out.push({
-            id: typeof b.id === 'string' && b.id ? b.id : ('bud_' + target),
+            id: typeof b.id === 'string' && b.id ? b.id : ('bud_' + target + (wallet !== 'all' ? '_' + wallet : '')),
             target: target,
+            wallet: wallet,
             amount: Math.round(amt * 100) / 100,
             period: period,
             startDate: period === 'custom' && typeof b.startDate === 'string' ? b.startDate : '',
@@ -4467,6 +4531,7 @@
           return [{
             id: 'bud_overall',
             target: 'overall',
+            wallet: 'all',
             amount: Math.round(parsed.monthlyBudget * 100) / 100,
             period: 'month',
             startDate: '',
@@ -4682,6 +4747,8 @@
             person: d.person.trim().slice(0, 32),
             amount: Math.round(Number(d.amount) * 100) / 100,
             direction: d.direction === 'borrowed' ? 'borrowed' : 'lent',
+            category: typeof d.category === 'string' ? d.category.trim() : '',
+            wallet: typeof d.wallet === 'string' && d.wallet.trim() ? d.wallet.trim() : 'cash',
             note: typeof d.note === 'string' ? d.note.trim().slice(0, 60) : '',
             date: typeof d.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d.date) ? d.date : getTodayStr(),
             settled: Boolean(d.settled)
@@ -4831,6 +4898,7 @@
         overviewYear: new Date().getFullYear(),
         overviewMonth: new Date().getMonth(),
         dueDir: 'lent',
+        privacyHidden: false,
         recType: 'expense',
         highlightedCat: null,
         searchQuery: '',
@@ -5808,20 +5876,38 @@
         if (backupTitle) {
           backupTitle.textContent = expCount + (expCount === 1 ? ' entry' : ' entries') + ' on this device';
         }
+        const backupCloud = document.getElementById('backup-cloud-status');
         const backupExact = document.getElementById('backup-last-exact');
+        if (backupCloud) {
+          if (loggedIn) {
+            backupCloud.textContent = state.cloud.syncing
+              ? 'Cloud backup: Syncing...'
+              : 'Cloud backup: Active · Auto-synced';
+            backupCloud.style.color = 'var(--accent)';
+          } else {
+            backupCloud.textContent = 'Cloud backup: Off (sign in for auto-sync)';
+            backupCloud.style.color = '';
+          }
+        }
         if (backupBadge && backupTime) {
-          if (state.backupMeta.lastBackupAt) {
+          if (loggedIn) {
+            backupBadge.className = 'badge badge-ok';
+            backupBadge.textContent = state.cloud.syncing ? 'Syncing...' : 'Auto-synced';
+          } else if (state.backupMeta.lastBackupAt) {
             backupBadge.className = 'badge badge-ok';
             backupBadge.textContent = 'Backed up';
+          } else {
+            backupBadge.className = 'badge badge-neutral';
+            backupBadge.textContent = 'Not backed up';
+          }
+          if (state.backupMeta.lastBackupAt) {
             backupTime.textContent = formatRelativeTime(state.backupMeta.lastBackupAt);
             if (backupExact) {
               backupExact.textContent = formatSyncTime(state.backupMeta.lastBackupAt);
               backupExact.classList.remove('hidden');
             }
           } else {
-            backupBadge.className = 'badge badge-neutral';
-            backupBadge.textContent = 'Not backed up';
-            backupTime.textContent = 'Last backup: never';
+            backupTime.textContent = 'Last local file backup: never';
             if (backupExact) backupExact.classList.add('hidden');
           }
         }
@@ -5993,6 +6079,9 @@
       }
 
       function formatMoney(num) {
+        if (state.privacyHidden) {
+          return state.settings.currency + '••••';
+        }
         const val = Number(num) || 0;
         const formatted = Number.isInteger(val)
           ? val.toLocaleString('en-US')
@@ -6017,8 +6106,11 @@
         const incVal = document.getElementById('inc-input-date').value || getTodayStr();
         const expLbl = document.getElementById('label-exp-date');
         const incLbl = document.getElementById('label-inc-date');
+        const dueEl = document.getElementById('due-date');
+        const dueLbl = document.getElementById('label-due-date');
         if (expLbl) expLbl.textContent = formatShortDMY(expVal);
         if (incLbl) incLbl.textContent = formatShortDMY(incVal);
+        if (dueLbl) dueLbl.textContent = formatShortDMY((dueEl && dueEl.value) || getTodayStr());
       }
 
       let calTargetInputId = 'input-date';
@@ -6354,7 +6446,7 @@
         const countEl = document.getElementById('backup-reminder-count');
         if (!banner) return;
         const count = state.expenses.length;
-        if (count < 10 || state.backupMeta.lastBackupAt) {
+        if (count < 10 || state.backupMeta.lastBackupAt || state.currentUser) {
           banner.classList.add('hidden');
           return;
         }
@@ -6549,10 +6641,12 @@
 
       function computeBudgetProgress(b) {
         let spent = 0;
+        const bWallet = b.wallet && b.wallet !== 'all' ? b.wallet : 'all';
         for (let i = 0; i < state.expenses.length; i++) {
           const e = state.expenses[i];
           if (e.type === 'income' || e.type === 'transfer') continue; // Budgets apply to expenses only
           if (b.target !== 'overall' && e.category !== b.target) continue;
+          if (bWallet !== 'all' && (e.wallet || 'cash') !== bWallet) continue;
           if (isDateInPeriod(e.date, b.period, b.startDate, b.endDate)) {
             spent += e.amount;
           }
@@ -6572,6 +6666,7 @@
       }
 
       function formatSignedNet(netVal) {
+        if (state.privacyHidden) return state.settings.currency + '••••';
         const val = Number(netVal) || 0;
         return val < 0 ? ('-' + formatMoney(Math.abs(val))) : formatMoney(val);
       }
@@ -6590,18 +6685,26 @@
       }
 
       /* ---------------- 6-Feature Helpers: Privacy, Notes, Wallets, Dues, Recurring ---------------- */
-      function applyPrivacyBlur(enabled) {
-        document.body.classList.toggle('privacy-blur', Boolean(enabled));
+      function applyPrivacyBlur(enabled, rerender) {
+        state.privacyHidden = Boolean(enabled);
         const btn = document.getElementById('header-privacy-btn');
         const openI = document.getElementById('header-icon-eye-open');
         const offI = document.getElementById('header-icon-eye-off');
         if (btn) {
-          btn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
-          btn.setAttribute('aria-label', enabled ? 'Show amounts' : 'Hide amounts');
+          btn.setAttribute('aria-pressed', state.privacyHidden ? 'true' : 'false');
+          btn.setAttribute('aria-label', state.privacyHidden ? 'Show amounts' : 'Hide amounts');
         }
         if (openI && offI) {
-          openI.classList.toggle('hidden', Boolean(enabled));
-          offI.classList.toggle('hidden', !enabled);
+          openI.classList.toggle('hidden', state.privacyHidden);
+          offI.classList.toggle('hidden', !state.privacyHidden);
+        }
+        if (rerender) {
+          renderAll();
+          if (state.activeTab === 'settings') {
+            renderWalletsSubView();
+            renderDuesSubView();
+            renderRecurringSubView();
+          }
         }
       }
 
@@ -6653,7 +6756,7 @@
           return '<option value="' + escapeHtml(w.id) + '">' + escapeHtml((w.emoji ? w.emoji + ' ' : '') + lbl) + '</option>';
         }).join('');
 
-        ['exp-wallet-select', 'inc-wallet-select', 'tr-from-wallet', 'tr-to-wallet'].forEach(function (id) {
+        ['exp-wallet-select', 'inc-wallet-select', 'tr-from-wallet', 'tr-to-wallet', 'due-wallet', 'rec-wallet'].forEach(function (id) {
           const el = document.getElementById(id);
           if (!el) return;
           const prev = el.value;
@@ -6724,7 +6827,21 @@
         }).join('');
       }
 
+      function populateDueCategorySelect() {
+        const sel = document.getElementById('due-category');
+        if (!sel) return;
+        const cats = getActiveCategories(state.dueDir === 'borrowed' ? 'income' : 'expense');
+        const prev = sel.value;
+        sel.innerHTML = '<option value="">No category</option>' + cats.map(function (c) {
+          return '<option value="' + escapeHtml(c.id) + '">' + escapeHtml((c.emoji ? c.emoji + ' ' : '') + c.label) + '</option>';
+        }).join('');
+        if (prev && cats.some(function (c) { return c.id === prev; })) sel.value = prev;
+      }
+
       function renderDuesSubView() {
+        populateDueCategorySelect();
+        populateWalletDropdowns();
+        syncDateButtonLabels();
         const list = Array.isArray(state.settings.dues) ? state.settings.dues : [];
         const active = list.filter(function (d) { return !d.settled; });
         let lentSum = 0, borSum = 0;
@@ -6748,7 +6865,18 @@
         emptyEl.classList.add('hidden');
         listEl.innerHTML = active.map(function (d) {
           const isBor = d.direction === 'borrowed';
-          const meta = (isBor ? 'You owe' : 'Owes you') + (d.note ? ' · ' + d.note : '') + ' · ' + formatShortDMY(d.date);
+          const metaParts = [isBor ? 'You owe' : 'Owes you'];
+          if (d.category) {
+            const dCat = getCategoryById(d.category, isBor ? 'income' : 'expense');
+            metaParts.push((dCat.emoji ? dCat.emoji + ' ' : '') + dCat.label);
+          }
+          if (d.wallet) {
+            const dWal = getWalletById(d.wallet);
+            if (dWal) metaParts.push((dWal.emoji ? dWal.emoji + ' ' : '') + (dWal.label || dWal.name));
+          }
+          if (d.note) metaParts.push(d.note);
+          metaParts.push(formatShortDMY(d.date));
+          const meta = metaParts.join(' · ');
           return (
             '<div class="tx-item">' +
               '<div class="tx-left">' +
@@ -6811,10 +6939,13 @@
         const today = getTodayStr();
         listEl.innerHTML = list.map(function (r) {
           const cat = getCategoryById(r.category, r.type);
+          const wal = getWalletById(r.wallet || 'cash');
           const isDue = r.nextDate <= today;
           const isInc = r.type === 'income';
           const title = r.note || cat.label;
-          const meta = (r.freq === 'weekly' ? 'Weekly' : 'Monthly') + ' · Next: ' + formatShortDMY(r.nextDate) + (isDue ? ' (Due)' : '');
+          const catTag = (cat.emoji ? cat.emoji + ' ' : '') + cat.label;
+          const walTag = (wal.emoji ? wal.emoji + ' ' : '') + (wal.label || wal.name);
+          const meta = catTag + ' · ' + walTag + ' · ' + (r.freq === 'weekly' ? 'Weekly' : 'Monthly') + ' · Next: ' + formatShortDMY(r.nextDate) + (isDue ? ' (Due)' : '');
           return (
             '<div class="tx-item">' +
               '<div class="tx-left">' +
@@ -6842,7 +6973,7 @@
         if (incCur) incCur.textContent = curSym;
 
         const budgets = Array.isArray(state.settings.budgets) ? state.settings.budgets : [];
-        const overall = budgets.find(function (b) { return b.target === 'overall'; });
+        const overall = budgets.find(function (b) { return b.target === 'overall' && (!b.wallet || b.wallet === 'all'); }) || budgets.find(function (b) { return b.target === 'overall'; });
 
         const hp = state.settings.heroPeriod || 'month';
         const pillLabel = document.getElementById('hero-period-pill-label');
@@ -6920,7 +7051,7 @@
         const vBackup = document.getElementById('settings-val-backup');
         if (vBackup) {
           const n = state.expenses.length;
-          const bStatus = state.backupMeta.lastBackupAt ? 'Backed up' : 'Never';
+          const bStatus = state.currentUser ? 'Cloud synced' : (state.backupMeta.lastBackupAt ? 'Backed up' : 'Never');
           vBackup.textContent = n + (n === 1 ? ' entry' : ' entries') + ' · ' + bStatus;
         }
 
@@ -7103,7 +7234,7 @@
           const h = d.amount > 0 ? Math.max(6, Math.round((d.amount / maxVal) * chartH)) : 3;
           const y = baseY - h;
           const fill = d.amount > 0 ? 'var(--accent)' : 'var(--track-bg)';
-          const amtText = d.amount > 0 ? (d.amount >= 1000 ? (Math.round(d.amount / 100) / 10) + 'k' : String(Math.round(d.amount))) : '';
+          const amtText = (!state.privacyHidden && d.amount > 0) ? (d.amount >= 1000 ? (Math.round(d.amount / 100) / 10) + 'k' : String(Math.round(d.amount))) : '';
           return (
             '<g class="ov-7day-bar-group" data-7day-date="' + d.date + '" role="button" tabindex="0" aria-label="' + d.label + ' ' + formatMoney(d.amount) + '">' +
               '<rect x="' + (idx * colW) + '" y="0" width="' + colW + '" height="112" fill="transparent" />' +
@@ -7368,9 +7499,12 @@
           }
           if (dateFilter && e.date !== dateFilter) return false;
           if (q) {
-            const catLabel = getCategoryById(e.category, eType).label.toLowerCase();
+            const catLabel = eType === 'transfer' ? 'transfer' : getCategoryById(e.category, eType).label.toLowerCase();
+            const walLabel = eType === 'transfer'
+              ? (getWalletById(e.fromWallet || 'cash').label + ' ' + getWalletById(e.toWallet || 'cash').label).toLowerCase()
+              : getWalletById(e.wallet || 'cash').label.toLowerCase();
             const note = (e.note || '').toLowerCase();
-            return note.includes(q) || catLabel.includes(q);
+            return note.includes(q) || catLabel.includes(q) || walLabel.includes(q);
           }
           return true;
         }).sort(function (a, b) {
@@ -7723,7 +7857,11 @@
         listEl.innerHTML = budgets.map(function (b) {
           const isOverall = b.target === 'overall';
           const cat = isOverall ? null : getCategoryById(b.target);
-          const title = isOverall ? 'Overall' : (cat.emoji + ' ' + cat.label);
+          const isAllWallets = !b.wallet || b.wallet === 'all';
+          const wal = isAllWallets ? null : getWalletById(b.wallet);
+          const walLabel = isAllWallets ? 'All wallets' : ((wal.emoji ? wal.emoji + ' ' : '') + (wal.label || wal.name));
+          const catTitle = isOverall ? 'Overall' : ((cat.emoji ? cat.emoji + ' ' : '') + cat.label);
+          const title = isAllWallets ? catTitle : (catTitle + ' · ' + walLabel);
           const prog = computeBudgetProgress(b);
           const periodText = b.period === 'custom'
             ? (b.startDate + ' to ' + b.endDate + (prog.ended ? ' · Ended' : ''))
@@ -7744,11 +7882,11 @@
               '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">' +
                 '<div>' +
                   '<div class="tx-title">' + escapeHtml(title) + '</div>' +
-                  '<div class="tx-meta">' + escapeHtml(periodText) + ' · ' + formatMoney(prog.spent) + ' of ' + formatMoney(b.amount) + '</div>' +
+                  '<div class="tx-meta">' + escapeHtml(periodText + (isAllWallets ? ' · All wallets' : '')) + ' · ' + formatMoney(prog.spent) + ' of ' + formatMoney(b.amount) + '</div>' +
                 '</div>' +
                 '<div style="display:flex; align-items:center; gap:8px;">' +
                   '<span class="tabular-nums" style="font-size:12px; font-weight: 700; color:' + statusColor + ';">' + escapeHtml(statusText) + '</span>' +
-                  '<button type="button" class="text-btn" data-edit-budget="' + escapeHtml(b.target) + '">Edit</button>' +
+                  '<button type="button" class="text-btn" data-edit-budget="' + escapeHtml(b.id) + '">Edit</button>' +
                 '</div>' +
               '</div>' +
               '<div class="progress-track"><div class="progress-fill" style="width:' + Math.min(prog.pct, 100).toFixed(1) + '%; background:' + statusColor + ';"></div></div>' +
@@ -7764,27 +7902,53 @@
         document.getElementById('budget-custom-dates').classList.toggle('hidden', state.budgetFormPeriod !== 'custom');
       }
 
-      function openBudgetFormModal(targetId) {
+      function openBudgetFormModal(budgetIdOrNull, preselectTarget) {
         const errBox = document.getElementById('budget-form-error');
         errBox.classList.add('hidden');
 
         const budgets = Array.isArray(state.settings.budgets) ? state.settings.budgets : [];
         const targetSel = document.getElementById('budget-form-target');
-        const activeCats = getActiveCategories();
+        const walletSel = document.getElementById('budget-form-wallet');
+        const activeCats = getActiveCategories('expense');
+        const activeWallets = getActiveWallets();
 
-        const opts = ['<option value="overall">Overall (all spending)</option>'].concat(
+        let existing = null;
+        if (budgetIdOrNull) {
+          existing = budgets.find(function (b) { return b.id === budgetIdOrNull; }) || null;
+        } else if (preselectTarget) {
+          existing = budgets.find(function (b) { return b.target === preselectTarget && (!b.wallet || b.wallet === 'all'); }) || null;
+        }
+
+        const catOpts = ['<option value="overall">Overall (all spending)</option>'].concat(
           activeCats.map(function (c) {
-            return '<option value="' + escapeHtml(c.id) + '">' + escapeHtml(c.emoji + ' ' + c.label) + '</option>';
+            return '<option value="' + escapeHtml(c.id) + '">' + escapeHtml((c.emoji ? c.emoji + ' ' : '') + c.label) + '</option>';
           })
         );
-        targetSel.innerHTML = opts.join('');
+        if (existing && existing.target !== 'overall' && !activeCats.some(function (c) { return c.id === existing.target; })) {
+          const archCat = getCategoryById(existing.target, 'expense');
+          catOpts.push('<option value="' + escapeHtml(existing.target) + '">' + escapeHtml((archCat.emoji ? archCat.emoji + ' ' : '') + archCat.label + ' (archived)') + '</option>');
+        }
+        targetSel.innerHTML = catOpts.join('');
 
-        const chosenTarget = targetId || 'overall';
-        const existing = budgets.find(function (b) { return b.target === chosenTarget; });
+        const walOpts = ['<option value="all">All wallets</option>'].concat(
+          activeWallets.map(function (w) {
+            return '<option value="' + escapeHtml(w.id) + '">' + escapeHtml((w.emoji ? w.emoji + ' ' : '') + (w.label || w.name)) + '</option>';
+          })
+        );
+        if (existing && existing.wallet && existing.wallet !== 'all' && !activeWallets.some(function (w) { return w.id === existing.wallet; })) {
+          const archWal = getWalletById(existing.wallet);
+          walOpts.push('<option value="' + escapeHtml(existing.wallet) + '">' + escapeHtml((archWal.emoji ? archWal.emoji + ' ' : '') + (archWal.label || archWal.name) + ' (archived)') + '</option>');
+        }
+        walletSel.innerHTML = walOpts.join('');
 
-        document.getElementById('budget-form-editing-target').value = existing ? existing.target : '';
+        const chosenTarget = existing ? existing.target : (preselectTarget || 'overall');
+        const chosenWallet = existing ? (existing.wallet || 'all') : 'all';
+
+        document.getElementById('budget-form-editing-target').value = existing ? existing.id : '';
         targetSel.value = chosenTarget;
-        targetSel.disabled = Boolean(existing);
+        targetSel.disabled = false;
+        walletSel.value = chosenWallet;
+        walletSel.disabled = false;
 
         document.getElementById('modal-budget-title').textContent = existing ? 'Edit budget' : 'Set budget';
         document.getElementById('budget-form-amount').value = existing ? existing.amount : '';
@@ -8191,12 +8355,19 @@
         const sorted = state.expenses.slice().sort(function (a, b) {
           return b.date.localeCompare(a.date);
         });
-        const header = ['Date', 'Type', 'Category', 'Note', 'Amount (' + state.settings.currency.trim() + ')'];
+        const header = ['Date', 'Type', 'Category', 'Wallet', 'Note', 'Amount (' + state.settings.currency.trim() + ')'];
         const rows = sorted.map(function (e) {
-          const txType = e.type === 'income' ? 'income' : 'expense';
-          const catLabel = getCategoryById(e.category, txType).label;
+          const isTransfer = e.type === 'transfer';
+          const txType = e.type === 'income' ? 'income' : (isTransfer ? 'transfer' : 'expense');
+          const typeLabel = isTransfer ? 'Transfer' : (txType === 'income' ? 'Income' : 'Expense');
+          const catLabel = isTransfer ? 'Transfer' : getCategoryById(e.category, txType).label;
+          const walLabel = isTransfer
+            ? (getWalletById(e.fromWallet || 'cash').label + ' → ' + getWalletById(e.toWallet || 'cash').label)
+            : getWalletById(e.wallet || 'cash').label;
+          const safeCat = '"' + String(catLabel).replace(/"/g, '""') + '"';
+          const safeWal = '"' + String(walLabel).replace(/"/g, '""') + '"';
           const safeNote = '"' + String(e.note || '').replace(/"/g, '""') + '"';
-          return [e.date, txType === 'income' ? 'Income' : 'Expense', '"' + catLabel + '"', safeNote, e.amount].join(',');
+          return [e.date, typeLabel, safeCat, safeWal, safeNote, e.amount].join(',');
         });
         const csv = '\uFEFF' + [header.join(',')].concat(rows).join('\n');
         triggerDownload(csv, 'tuktak-ledger-' + getTodayStr() + '.csv', 'text/csv;charset=utf-8;');
@@ -8797,7 +8968,7 @@
         document.getElementById('manage-cat-list').addEventListener('click', function (e) {
           const budgetBtn = e.target.closest('[data-cat-budget]');
           if (budgetBtn) {
-            openBudgetFormModal(budgetBtn.getAttribute('data-cat-budget'));
+            openBudgetFormModal(null, budgetBtn.getAttribute('data-cat-budget'));
             return;
           }
           const moveBtn = e.target.closest('[data-move-cat]');
@@ -9147,6 +9318,7 @@
             type: orig.type === 'income' ? 'income' : 'expense',
             amount: orig.amount,
             category: orig.category,
+            wallet: orig.wallet || 'cash',
             note: orig.note,
             date: getTodayStr(),
             createdAt: Date.now()
@@ -9290,10 +9462,10 @@
           }
         });
 
-        // Privacy Blur Toggle
+        // Privacy Mask Toggle (fixed-width ••••)
         document.getElementById('header-privacy-btn').addEventListener('click', function () {
-          const next = !document.body.classList.contains('privacy-blur');
-          applyPrivacyBlur(next);
+          const next = !state.privacyHidden;
+          applyPrivacyBlur(next, true);
           try { localStorage.setItem('tuktak_privacy_blur_v1', next ? '1' : '0'); } catch (e) {}
         });
 
@@ -9380,6 +9552,10 @@
           document.querySelectorAll('[data-due-dir]').forEach(function (b) {
             b.classList.toggle('active', b.getAttribute('data-due-dir') === state.dueDir);
           });
+          populateDueCategorySelect();
+        });
+        document.getElementById('btn-pick-due-date').addEventListener('click', function () {
+          openCustomDatePicker('due-date');
         });
         document.getElementById('due-form').addEventListener('submit', function (e) {
           e.preventDefault();
@@ -9394,8 +9570,10 @@
             person: person,
             amount: Math.round(amt * 100) / 100,
             direction: state.dueDir || 'lent',
+            category: (document.getElementById('due-category') || {}).value || '',
+            wallet: (document.getElementById('due-wallet') || {}).value || 'cash',
             note: note,
-            date: getTodayStr(),
+            date: (document.getElementById('due-date') || {}).value || getTodayStr(),
             settled: false
           });
           saveSettings();
@@ -9442,6 +9620,7 @@
           e.preventDefault();
           const amt = parseFloat(document.getElementById('rec-amount').value);
           const cat = document.getElementById('rec-category').value;
+          const wallet = (document.getElementById('rec-wallet') && document.getElementById('rec-wallet').value) || 'cash';
           const freq = document.getElementById('rec-freq').value;
           const nextDate = document.getElementById('rec-next-date').value || getTodayStr();
           const note = document.getElementById('rec-note').value.trim();
@@ -9452,7 +9631,7 @@
             type: state.recType || 'expense',
             amount: Math.round(amt * 100) / 100,
             category: cat,
-            wallet: 'cash',
+            wallet: wallet,
             note: note,
             freq: freq === 'weekly' ? 'weekly' : 'monthly',
             nextDate: nextDate
@@ -9649,7 +9828,7 @@
 
         // Flexible Budgets Events
         document.getElementById('btn-add-budget').addEventListener('click', function () {
-          openBudgetFormModal('overall');
+          openBudgetFormModal(null);
         });
 
         document.getElementById('settings-budgets-list').addEventListener('click', function (e) {
@@ -9670,7 +9849,9 @@
           const errBox = document.getElementById('budget-form-error');
           errBox.classList.add('hidden');
 
-          const target = document.getElementById('budget-form-target').value;
+          const editingId = document.getElementById('budget-form-editing-target').value;
+          const target = document.getElementById('budget-form-target').value || 'overall';
+          const wallet = (document.getElementById('budget-form-wallet') && document.getElementById('budget-form-wallet').value) || 'all';
           const amt = parseFloat(document.getElementById('budget-form-amount').value);
           const period = state.budgetFormPeriod;
           const startDate = document.getElementById('budget-form-start').value;
@@ -9688,37 +9869,53 @@
           }
 
           if (!Array.isArray(state.settings.budgets)) state.settings.budgets = [];
-          const idx = state.settings.budgets.findIndex(function (b) { return b.target === target; });
+          const conflict = state.settings.budgets.find(function (b) {
+            return b.target === target && (b.wallet || 'all') === wallet && b.id !== editingId;
+          });
+          if (conflict) {
+            errBox.textContent = 'A budget for this category and wallet already exists.';
+            errBox.classList.remove('hidden');
+            return;
+          }
+
+          const editIdx = editingId ? state.settings.budgets.findIndex(function (b) { return b.id === editingId; }) : -1;
           const entry = {
-            id: idx >= 0 ? state.settings.budgets[idx].id : ('bud_' + target),
+            id: editIdx >= 0 ? state.settings.budgets[editIdx].id : ('bud_' + target + (wallet !== 'all' ? '_' + wallet : '') + '_' + Date.now().toString(36)),
             target: target,
+            wallet: wallet,
             amount: Math.round(amt * 100) / 100,
             period: period,
             startDate: period === 'custom' ? startDate : '',
             endDate: period === 'custom' ? endDate : ''
           };
-          if (idx >= 0) state.settings.budgets[idx] = entry;
+          if (editIdx >= 0) state.settings.budgets[editIdx] = entry;
           else state.settings.budgets.push(entry);
 
           saveSettings();
           renderAll();
           closeModal('modal-budget-form');
-          showToast('Updated budget');
+          showToast(editIdx >= 0 ? 'Updated budget' : 'Added budget');
         });
 
         document.getElementById('btn-budget-remove-trigger').addEventListener('click', function () {
-          const target = document.getElementById('budget-form-editing-target').value || document.getElementById('budget-form-target').value;
-          state.pendingRemoveBudgetTarget = target;
-          const label = target === 'overall' ? 'Overall' : getCategoryById(target).label;
-          document.getElementById('modal-budget-remove-desc').textContent = 'Remove the "' + label + '" budget? Your past expenses won\'t be affected.';
+          const editingId = document.getElementById('budget-form-editing-target').value;
+          const b = (state.settings.budgets || []).find(function (x) { return x.id === editingId; });
+          const target = b ? b.target : document.getElementById('budget-form-target').value;
+          const wallet = b ? (b.wallet || 'all') : 'all';
+          state.pendingRemoveBudgetTarget = editingId || target;
+          const catLabel = target === 'overall' ? 'Overall' : getCategoryById(target).label;
+          const fullLabel = wallet !== 'all' ? (catLabel + ' · ' + getWalletById(wallet).label) : catLabel;
+          document.getElementById('modal-budget-remove-desc').textContent = 'Remove the "' + fullLabel + '" budget? Your past expenses won\'t be affected.';
           openModal('modal-budget-remove');
         });
 
         document.getElementById('confirm-budget-remove-btn').addEventListener('click', function () {
-          const target = state.pendingRemoveBudgetTarget;
+          const removeKey = state.pendingRemoveBudgetTarget;
           state.pendingRemoveBudgetTarget = null;
-          if (target && Array.isArray(state.settings.budgets)) {
-            state.settings.budgets = state.settings.budgets.filter(function (b) { return b.target !== target; });
+          if (removeKey && Array.isArray(state.settings.budgets)) {
+            state.settings.budgets = state.settings.budgets.filter(function (b) {
+              return b.id !== removeKey && b.target !== removeKey;
+            });
             saveSettings();
             renderAll();
             showToast('Budget removed');
@@ -10202,6 +10399,9 @@
         syncDateButtonLabels();
         const recDateEl = document.getElementById('rec-next-date');
         if (recDateEl) recDateEl.value = getTodayStr();
+        const dueDateEl = document.getElementById('due-date');
+        if (dueDateEl) dueDateEl.value = getTodayStr();
+        syncDateButtonLabels();
         populateWalletDropdowns();
         try {
           if (localStorage.getItem('tuktak_privacy_blur_v1') === '1') applyPrivacyBlur(true);
