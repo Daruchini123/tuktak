@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TukTak Icon Generator</title>
+  <style>
+    body { margin: 0; padding: 32px 16px; background: #0F0F0D; color: #F2F1EC; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; display: flex; flex-direction: column; align-items: center; gap: 20px; }
+    .row { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; }
+    .card { background: #171715; border: 1px solid #2A2A26; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    canvas { border-radius: 14px; border: 1px solid #2A2A26; max-width: 192px; height: auto; }
+    button { min-height: 44px; padding: 0 18px; border: none; border-radius: 10px; background: #4ADE80; color: #0A140F; font-size: 14px; font-weight: 700; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>TukTak PNG Icon Generator</h1>
+  <div class="row">
+    <div class="card">
+      <div>icon-192.png (any)</div>
+      <canvas id="c192" width="192" height="192"></canvas>
+      <button onclick="dl('c192', 'icon-192.png')">Download icon-192.png</button>
+    </div>
+    <div class="card">
+      <div>icon-512.png (maskable safe zone)</div>
+      <canvas id="c512" width="512" height="512"></canvas>
+      <button onclick="dl('c512', 'icon-512.png')">Download icon-512.png</button>
+    </div>
+  </div>
+  <script>
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+      ctx.closePath();
+    }
+    function drawIcon(canvasId, size, maskable) {
+      const ctx = document.getElementById(canvasId).getContext('2d');
+      ctx.fillStyle = '#0F0F0D';
+      ctx.fillRect(0, 0, size, size);
+      const scale = maskable ? 0.72 : 0.88;
+      const offset = (size * (1 - scale)) / 2;
+      const s = size * scale;
+      ctx.fillStyle = '#171715';
+      ctx.strokeStyle = '#2A2A26';
+      ctx.lineWidth = Math.max(2, size * 0.015);
+      roundRect(ctx, offset, offset, s, s, s * 0.22);
+      ctx.fill();
+      ctx.stroke();
+      const bx = offset + s * 0.2;
+      const by = offset + s * 0.24;
+      const bw = s * 0.6;
+      const bh = s * 0.125;
+      ctx.fillStyle = '#4ADE80';
+      roundRect(ctx, bx, by, bw, bh, bh / 2);
+      ctx.fill();
+      ctx.fillStyle = '#F2F1EC';
+      roundRect(ctx, offset + s * 0.32, by + bh + s * 0.06, bh, s * 0.36, bh / 2);
+      ctx.fill();
+      roundRect(ctx, offset + s * 0.555, by + bh + s * 0.06, bh, s * 0.36, bh / 2);
+      ctx.fill();
+    }
+    function dl(id, name) {
+      const a = document.createElement('a');
+      a.download = name;
+      a.href = document.getElementById(id).toDataURL('image/png');
+      a.click();
+    }
+    drawIcon('c192', 192, false);
+    drawIcon('c512', 512, true);
+  </script>
+</body>
+</html>

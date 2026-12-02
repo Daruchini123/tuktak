@@ -1,0 +1,56 @@
+{
+  "id": "./",
+  "name": "TukTak",
+  "short_name": "TukTak",
+  "description": "Fast, offline-first personal finance ledger for daily income, expenses, budgets, and balance.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0F0F0D",
+  "theme_color": "#0F0F0D",
+  "categories": [
+    "finance",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Add expense",
+      "short_name": "Expense",
+      "description": "Log a new expense right away",
+      "url": "./?action=expense"
+    },
+    {
+      "name": "Add income",
+      "short_name": "Income",
+      "description": "Log a new income entry",
+      "url": "./?action=income"
+    }
+  ]
+}
