@@ -153,15 +153,15 @@
     .amount-input::placeholder { color: var(--text-muted); opacity: 0.4; }
     .cat-icon { width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; font-size: 1rem; line-height: 1; flex-shrink: 0; }
     .manage-cat-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
-    .manage-cat-row { min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 8px 4px 4px; border-radius: var(--radius); background: var(--bg); border: 1px solid var(--border); transition: border-color 0.12s ease, background-color 0.12s ease; user-select: none; }
+    .manage-cat-row { display: flex; flex-direction: column; align-items: stretch; gap: 8px; padding: 10px 12px; border-radius: var(--radius); background: var(--bg); border: 1px solid var(--border); }
     .manage-cat-row.dragging { border-color: var(--accent); background: var(--accent-soft); opacity: 0.92; }
     .manage-cat-row.drag-over { border-color: var(--accent); }
-    .manage-cat-left { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; }
+    .manage-cat-left { display: flex; align-items: center; gap: 8px; min-width: 0; width: 100%; }
     .drag-handle { width: 40px; height: 44px; display: inline-flex; align-items: center; justify-content: center; color: var(--text-muted); cursor: grab; touch-action: none; flex-shrink: 0; border-radius: var(--radius); }
     .drag-handle:active { cursor: grabbing; color: var(--accent); }
     .manage-cat-emoji { font-size: 1.125rem; line-height: 1; flex-shrink: 0; }
-    .manage-cat-name { font-size: 0.875rem; font-weight: 500; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .manage-cat-actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+    .manage-cat-name { font-size: 0.875rem; font-weight: 500; min-width: 0; overflow-wrap: break-word; word-break: normal; line-height: 1.3; }
+    .manage-cat-actions { display: flex; align-items: center; justify-content: flex-end; gap: 4px; padding-top: 6px; border-top: 1px solid var(--border); width: 100%; }
     .cat-act-btn { width: 36px; height: 44px; border-radius: var(--radius); display: inline-flex; align-items: center; justify-content: center; color: var(--text-muted); min-width: 44px !important; min-height: 44px !important; }
     .cat-act-btn:hover { background: var(--surface-hover); color: var(--text); }
     .cat-act-btn.del:hover { background: var(--danger-soft); color: var(--danger); }
@@ -274,8 +274,8 @@
     .tx-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
     .tx-icon { width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; font-size: 1.125rem; line-height: 1; flex-shrink: 0; }
     .tx-info { min-width: 0; flex: 1; }
-    .tx-title { font-size: 0.875rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .tx-meta { font-size: 0.8125rem; color: var(--text-muted); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tx-title { font-size: 0.875rem; font-weight: 500; overflow-wrap: break-word; word-break: normal; line-height: 1.3; }
+    .tx-meta { font-size: 0.8125rem; color: var(--text-muted); margin-top: 2px; overflow-wrap: break-word; word-break: normal; line-height: 1.35; }
     .tx-right { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
     .tx-amount { font-size: 1rem; font-weight: 700; margin-right: 4px; }
     .tx-action-btn { width: 36px; height: 36px; border-radius: var(--radius); display: inline-flex; align-items: center; justify-content: center; color: var(--text-muted); min-width: 44px !important; min-height: 44px !important; }
@@ -289,15 +289,30 @@
     .admin-stat-box { padding: 12px 8px; border-radius: var(--radius); background: var(--bg); border: 1px solid var(--border); text-align: center; }
     .admin-stat-num { font-size: 1.25rem; font-weight: 700; }
     .admin-stat-lbl { font-size: 0.8125rem; color: var(--text-muted); margin-top: 2px; }
-    .admin-user-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px; border-radius: var(--radius); background: var(--bg); border: 1px solid var(--border); flex-wrap: wrap; }
+    .admin-user-row { display: flex; flex-direction: column; align-items: stretch; gap: 10px; padding: 12px 14px; border-radius: var(--radius); background: var(--bg); border: 1px solid var(--border); }
+    .admin-user-email { font-size: 0.8125rem; color: var(--text-secondary); word-break: break-word; margin-top: 2px; }
+    .admin-user-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+    .admin-user-active { font-size: 0.8125rem; color: var(--text-muted); }
+    .stack-card-item { display: flex; flex-direction: column; align-items: stretch; gap: 8px; padding: 12px 14px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border); }
+    .stack-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .stack-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border); flex-wrap: wrap; }
+    .profile-box-stack { flex-direction: column; align-items: stretch; gap: 12px; }
+    .profile-actions-row { display: flex; gap: 8px; }
+    .profile-actions-row > button { flex: 1; }
+    .danger-row { display: flex; flex-direction: column; gap: 10px; padding: 14px 0; border-bottom: 1px solid var(--border); }
+    .danger-row:first-child { padding-top: 0; }
+    .danger-row:last-child { padding-bottom: 0; border-bottom: none; }
+    .danger-row h4 { font-size: 0.9375rem; font-weight: 600; color: var(--danger); margin: 0; }
+    .danger-row p { font-size: 0.8125rem; color: var(--text-muted); margin: 3px 0 0; line-height: 1.4; }
+    .danger-row .btn-danger-outline { width: 100%; }
     .admin-user-row.has-reset { border-color: var(--warn); background: var(--warn-soft); }
     .admin-user-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .profile-box { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px; border-radius: var(--radius); background: var(--bg); border: 1px solid var(--border); margin-bottom: 12px; }
     .profile-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
     .profile-avatar-fallback { width: 40px; height: 40px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border); color: var(--text); font-weight: 700; font-size: 1rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .profile-avatar-fallback.admin-avatar { border-color: var(--accent); color: var(--accent); }
-    .profile-name { font-size: 0.875rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .profile-email { font-size: 0.8125rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .profile-name { font-size: 0.9375rem; font-weight: 700; overflow-wrap: break-word; word-break: normal; line-height: 1.3; }
+    .profile-email { font-size: 0.8125rem; color: var(--text-muted); word-break: break-word; line-height: 1.35; }
     .status-pill-inline { display: inline-flex; align-items: center; gap: 8px; font-size: 0.75rem; color: var(--text-muted); }
     .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); display: inline-block; flex-shrink: 0; }
     .status-dot.syncing { background: var(--warn); }
@@ -312,11 +327,6 @@
     .setup-box { margin-top: 12px; padding: 12px; border-radius: var(--radius); background: var(--bg); border: 1px solid var(--border); }
     .inline-input-row { display: flex; gap: 8px; margin-top: 8px; }
     .inline-input-row .field-input { flex: 1; min-width: 0; }
-    .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--border); }
-    .setting-row:first-child { padding-top: 4px; }
-    .setting-row:last-child { border-bottom: none; padding-bottom: 4px; }
-    .setting-info h4 { font-size: 0.875rem; font-weight: 700; }
-    .setting-info p { font-size: 0.8125rem; color: var(--text-muted); margin-top: 2px; }
     .switch { position: relative; width: 48px; height: 28px; border-radius: 999px; background: var(--track-bg); border: 1px solid var(--border); flex-shrink: 0; }
     .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--text); transition: transform 0.18s ease; }
     .switch[aria-checked="true"] { background: var(--accent); border-color: var(--accent); }
@@ -1161,17 +1171,17 @@
             </div>
 
             <div id="acct-logged-in-view" class="hidden">
-              <div class="profile-box" style="margin-bottom: 0;">
+              <div class="profile-box profile-box-stack" style="margin-bottom: 0;">
                 <div class="profile-left">
                   <div id="acct-avatar-initials" class="profile-avatar-fallback">U</div>
-                  <div style="min-width: 0;">
+                  <div style="min-width: 0; flex: 1;">
                     <div id="acct-user-name" class="profile-name">User</div>
                     <div id="acct-user-email" class="profile-email">user@example.com</div>
                   </div>
                 </div>
-                <div style="display: flex; gap: 6px; flex-shrink: 0;">
-                  <button type="button" id="btn-switch-acct" class="btn-secondary" style="padding: 8px 11px; font-size: 13px;">Switch</button>
-                  <button type="button" id="btn-logout" class="btn-danger-outline" style="padding: 8px 11px; font-size: 13px;">Log Out</button>
+                <div class="profile-actions-row">
+                  <button type="button" id="btn-switch-acct" class="btn-secondary" style="min-height: 40px; font-size: 0.875rem;">Switch</button>
+                  <button type="button" id="btn-logout" class="btn-danger-outline" style="min-height: 40px; font-size: 0.875rem;">Log Out</button>
                 </div>
               </div>
             </div>
@@ -1602,20 +1612,20 @@
 
             <!-- Plain-Language Danger Actions -->
             <div class="card">
-              <div class="setting-row" style="padding-top: 0;">
-                <div class="setting-info">
-                  <h4 style="color: var(--danger);">Delete all entries</h4>
-                  <p>Remove all income and expense entries on this device while keeping your account and settings.</p>
+              <div class="danger-row">
+                <div>
+                  <h4>Delete all entries</h4>
+                  <p>Clears entries on this device; keeps your account.</p>
                 </div>
-                <button type="button" id="btn-clear-all" class="btn-danger-outline" style="flex-shrink: 0;">Delete all entries</button>
+                <button type="button" id="btn-clear-all" class="btn-danger-outline">Delete entries</button>
               </div>
 
-              <div class="setting-row" style="padding-bottom: 0; border-bottom: none;">
-                <div class="setting-info">
-                  <h4 style="color: var(--danger);">Delete account and all data</h4>
-                  <p id="delete-record-desc">Permanently remove your account, login credentials, entries, and preferences.</p>
+              <div class="danger-row">
+                <div>
+                  <h4>Delete account</h4>
+                  <p id="delete-record-desc">Permanently deletes your account and all data.</p>
                 </div>
-                <button type="button" id="btn-delete-record" class="btn-danger-outline" style="flex-shrink: 0;">Delete account and all data</button>
+                <button type="button" id="btn-delete-record" class="btn-danger-outline">Delete account</button>
               </div>
             </div>
           </div>
@@ -2278,6 +2288,16 @@
       }
 
       function getCategoryById(id, txType) {
+        if (id === 'uncategorized' || id === 'inc_uncategorized') {
+          return {
+            id: id,
+            label: 'No category',
+            emoji: '',
+            color: '#64748b',
+            order: 998,
+            archived: false
+          };
+        }
         const list = txType === 'income'
           ? getAllIncomeCategories()
           : (txType === 'expense' ? getAllCategories('expense') : getAllCategories('expense').concat(getAllIncomeCategories()));
@@ -2339,6 +2359,7 @@
 
         expenses.forEach(function (exp) {
           if (!exp || typeof exp !== 'object') return;
+          if (exp.type === 'transfer') return;
           if (exp.type !== 'income' && exp.type !== 'expense') {
             exp.type = 'expense';
             changed = true;
@@ -2348,6 +2369,7 @@
           const idx = isInc ? incIdx : expIdx;
           const fallbackId = isInc ? 'inc_other' : 'other';
           const raw = String(exp.category || '').trim();
+          if (raw === 'uncategorized' || raw === 'inc_uncategorized') return;
           if (!raw) {
             exp.category = fallbackId;
             changed = true;
@@ -2711,6 +2733,9 @@
       }
 
       function getWalletById(id) {
+        if (id === 'all') {
+          return { id: 'all', name: 'All wallets', label: 'All wallets', emoji: '', order: -1, archived: false };
+        }
         const list = getWallets();
         return list.find(function (w) { return w.id === id; }) || list[0];
       }
@@ -3704,12 +3729,12 @@
               ? '<span class="badge badge-warn" style="font-size:0.65rem; padding:2px 7px;">Reset Requested</span>'
               : '';
 
-          const metaLine = escapeHtml(u.email) + ' • Last active ' + formatShortDate(u.lastActiveAt);
+          const activeLine = 'Active ' + formatShortDate(u.lastActiveAt);
 
           const actionsHtml =
-            '<button type="button" class="btn-secondary" data-admin-reset-email="' + escapeHtml(u.emailKey) + '" style="padding:6px 10px; font-size:0.74rem;">Recover</button>' +
+            '<button type="button" class="btn-secondary" data-admin-reset-email="' + escapeHtml(u.emailKey) + '" style="min-height:36px; padding:0 12px; font-size:0.8125rem;">Recover</button>' +
             (!isOwner
-              ? '<button type="button" class="tx-action-btn del-btn" data-admin-del-email="' + escapeHtml(u.emailKey) + '" aria-label="Remove user">' +
+              ? '<button type="button" class="tx-action-btn del-btn" data-admin-del-email="' + escapeHtml(u.emailKey) + '" aria-label="Remove user" style="width:36px; height:36px; min-width:36px; min-height:36px;">' +
                   '<svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>' +
                 '</button>'
               : '');
@@ -3720,10 +3745,13 @@
                 '<div class="profile-avatar-fallback' + (isOwner ? ' admin-avatar' : '') + '" style="width:36px; height:36px; font-size:0.84rem;">' + escapeHtml(initial) + '</div>' +
                 '<div class="tx-info">' +
                   '<div class="tx-title" style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">' + escapeHtml(u.name) + roleBadge + '</div>' +
-                  '<div class="tx-meta">' + metaLine + '</div>' +
+                  '<div class="admin-user-email">' + escapeHtml(u.email) + '</div>' +
                 '</div>' +
               '</div>' +
-              '<div class="admin-user-actions">' + actionsHtml + '</div>' +
+              '<div class="admin-user-foot">' +
+                '<span class="admin-user-active">' + escapeHtml(activeLine) + '</span>' +
+                '<div class="admin-user-actions">' + actionsHtml + '</div>' +
+              '</div>' +
             '</div>'
           );
         }).join('');
@@ -4617,13 +4645,13 @@
         const expBtn = document.getElementById('btn-save-expense');
         if (expIn && expBtn) {
           const v = parseFloat(expIn.value);
-          expBtn.disabled = !(isFinite(v) && v > 0 && state.selectedCategory);
+          expBtn.disabled = !(isFinite(v) && v > 0);
         }
         const incIn = document.getElementById('inc-input-amount');
         const incBtn = document.getElementById('btn-save-income');
         if (incIn && incBtn) {
           const v = parseFloat(incIn.value);
-          incBtn.disabled = !(isFinite(v) && v > 0 && state.selectedIncomeCategory);
+          incBtn.disabled = !(isFinite(v) && v > 0);
         }
       }
 
@@ -4648,6 +4676,13 @@
           }));
         }
 
+        if ((typeFilter === 'all' || typeFilter === 'expense') && usedExp.has('uncategorized')) {
+          opts.push('<option value="uncategorized">No category' + (typeFilter === 'all' ? ' · Expense' : '') + '</option>');
+        }
+        if ((typeFilter === 'all' || typeFilter === 'income') && usedInc.has('inc_uncategorized')) {
+          opts.push('<option value="inc_uncategorized">No category' + (typeFilter === 'all' ? ' · Income' : '') + '</option>');
+        }
+
         const sel = document.getElementById('history-cat-filter');
         const prev = state.categoryFilter;
         sel.innerHTML = '<option value="all">All categories</option>' + opts.join('');
@@ -4670,7 +4705,8 @@
           const suffix = c.archived ? ' (archived)' : '';
           return '<option value="' + escapeHtml(c.id) + '">' + escapeHtml((c.emoji ? c.emoji + ' ' : '') + c.label + suffix) + '</option>';
         }).join('');
-        document.getElementById('edit-category').innerHTML = editOpts;
+        const noCatVal = isInc ? 'inc_uncategorized' : 'uncategorized';
+        document.getElementById('edit-category').innerHTML = '<option value="' + noCatVal + '">No category</option>' + editOpts;
       }
 
       function populateOverviewCategoryFilter() {
@@ -4685,8 +4721,12 @@
           const suffix = c.archived ? ' (archived)' : '';
           return '<option value="' + escapeHtml(c.id) + '">' + escapeHtml((c.emoji ? c.emoji + ' ' : '') + c.label + suffix) + '</option>';
         }).join('');
-        sel.innerHTML = '<option value="all">All categories</option>' + opts;
-        if (state.overviewCatFilter !== 'all' && cats.some(function (c) { return c.id === state.overviewCatFilter; })) {
+        const noCatId = ovType === 'income' ? 'inc_uncategorized' : 'uncategorized';
+        const hasNoCat = usedIds.has(noCatId);
+        const noCatOpt = hasNoCat ? ('<option value="' + noCatId + '">No category</option>') : '';
+        sel.innerHTML = '<option value="all">All categories</option>' + noCatOpt + opts;
+        const validOv = cats.some(function (c) { return c.id === state.overviewCatFilter; }) || (hasNoCat && state.overviewCatFilter === noCatId);
+        if (state.overviewCatFilter !== 'all' && validOv) {
           sel.value = state.overviewCatFilter;
         } else {
           state.overviewCatFilter = 'all';
@@ -4732,13 +4772,15 @@
         return val < 0 ? ('-' + formatMoney(Math.abs(val))) : formatMoney(val);
       }
 
-      function computeFlowTotals(period, startDate, endDate) {
+      function computeFlowTotals(period, startDate, endDate, walletFilter) {
         let income = 0;
         let spent = 0;
+        const wf = walletFilter && walletFilter !== 'all' ? walletFilter : 'all';
         for (let i = 0; i < state.expenses.length; i++) {
           const e = state.expenses[i];
           if (!isDateInPeriod(e.date, period, startDate, endDate)) continue;
           if (e.type === 'transfer') continue;
+          if (wf !== 'all' && (e.wallet || 'cash') !== wf) continue;
           if (e.type === 'income') income += e.amount;
           else spent += e.amount;
         }
@@ -4817,7 +4859,16 @@
           return '<option value="' + escapeHtml(w.id) + '">' + escapeHtml((w.emoji ? w.emoji + ' ' : '') + lbl) + '</option>';
         }).join('');
 
-        ['exp-wallet-select', 'inc-wallet-select', 'tr-from-wallet', 'tr-to-wallet', 'due-wallet', 'rec-wallet'].forEach(function (id) {
+        const activeWithAllOpts = '<option value="all">All wallets</option>' + activeOpts;
+        ['exp-wallet-select', 'inc-wallet-select', 'due-wallet', 'rec-wallet'].forEach(function (id) {
+          const el = document.getElementById(id);
+          if (!el) return;
+          const prev = el.value;
+          el.innerHTML = activeWithAllOpts;
+          if (prev && (prev === 'all' || active.some(function (w) { return w.id === prev; }))) el.value = prev;
+          else el.value = 'all';
+        });
+        ['tr-from-wallet', 'tr-to-wallet'].forEach(function (id) {
           const el = document.getElementById(id);
           if (!el) return;
           const prev = el.value;
@@ -4835,8 +4886,8 @@
         const editEl = document.getElementById('edit-wallet');
         if (editEl) {
           const prev = editEl.value;
-          editEl.innerHTML = filterOpts;
-          if (prev && visibleForFilter.some(function (w) { return w.id === prev; })) editEl.value = prev;
+          editEl.innerHTML = '<option value="all">All wallets</option>' + filterOpts;
+          if (prev && (prev === 'all' || visibleForFilter.some(function (w) { return w.id === prev; }))) editEl.value = prev;
         }
 
         const ovEl = document.getElementById('overview-wallet-filter');
@@ -4873,7 +4924,17 @@
         if (!listEl) return;
         const bals = computeWalletBalances();
         const showWals = getWallets().filter(function (w) { return !w.archived || (bals[w.id] || 0) !== 0; });
-        listEl.innerHTML = showWals.map(function (w) {
+        let totalAll = bals['all'] || 0;
+        showWals.forEach(function (w) { totalAll += (bals[w.id] || 0); });
+        const totalCls = totalAll < 0 ? 'expense' : (totalAll > 0 ? 'income' : '');
+        const allRowHtml =
+          '<div class="tx-item" style="border-color: var(--border-strong);">' +
+            '<div class="tx-left">' +
+              '<div class="tx-info"><div class="tx-title" style="font-weight:700;">All wallets</div></div>' +
+            '</div>' +
+            '<div class="tx-right"><span class="tx-amount wallet-bal ' + totalCls + ' tabular-nums">' + formatSignedNet(totalAll) + '</span></div>' +
+          '</div>';
+        listEl.innerHTML = allRowHtml + showWals.map(function (w) {
           const v = bals[w.id] || 0;
           const cls = v < 0 ? 'expense' : (v > 0 ? 'income' : '');
           return (
@@ -4939,16 +5000,16 @@
           metaParts.push(formatShortDMY(d.date));
           const meta = metaParts.join(' · ');
           return (
-            '<div class="tx-item">' +
-              '<div class="tx-left">' +
+            '<div class="stack-card-item">' +
+              '<div class="stack-card-head">' +
                 '<div class="tx-info">' +
                   '<div class="tx-title">' + escapeHtml(d.person) + '</div>' +
                   '<div class="tx-meta">' + escapeHtml(meta) + '</div>' +
                 '</div>' +
+                '<span class="tx-amount due-amt ' + (isBor ? 'expense' : 'income') + ' tabular-nums" style="flex-shrink:0;">' + (isBor ? '-' : '+') + formatMoney(d.amount) + '</span>' +
               '</div>' +
-              '<div class="tx-right">' +
-                '<span class="tx-amount due-amt ' + (isBor ? 'expense' : 'income') + ' tabular-nums">' + (isBor ? '-' : '+') + formatMoney(d.amount) + '</span>' +
-                '<button type="button" class="btn-secondary" data-due-settle="' + escapeHtml(d.id) + '" style="min-height:44px; padding:0 10px; font-size:0.75rem;">Settled</button>' +
+              '<div class="stack-card-foot" style="justify-content:flex-end;">' +
+                '<button type="button" class="btn-secondary" data-due-settle="' + escapeHtml(d.id) + '" style="min-height:38px; padding:0 14px; font-size:0.8125rem;">Mark Settled</button>' +
               '</div>' +
             '</div>'
           );
@@ -4979,8 +5040,10 @@
       function populateRecurringCategorySelect() {
         const sel = document.getElementById('rec-category');
         if (!sel) return;
-        const cats = getActiveCategories(state.recType || 'expense');
-        sel.innerHTML = cats.map(function (c) {
+        const isInc = state.recType === 'income';
+        const cats = getActiveCategories(isInc ? 'income' : 'expense');
+        const noCatVal = isInc ? 'inc_uncategorized' : 'uncategorized';
+        sel.innerHTML = '<option value="' + noCatVal + '">No category</option>' + cats.map(function (c) {
           return '<option value="' + escapeHtml(c.id) + '">' + escapeHtml((c.emoji ? c.emoji + ' ' : '') + c.label) + '</option>';
         }).join('');
       }
@@ -5008,17 +5071,17 @@
           const walTag = (wal.emoji ? wal.emoji + ' ' : '') + (wal.label || wal.name);
           const meta = catTag + ' · ' + walTag + ' · ' + (r.freq === 'weekly' ? 'Weekly' : 'Monthly') + ' · Next: ' + formatShortDMY(r.nextDate) + (isDue ? ' (Due)' : '');
           return (
-            '<div class="tx-item">' +
-              '<div class="tx-left">' +
+            '<div class="stack-card-item">' +
+              '<div class="stack-card-head">' +
                 '<div class="tx-info">' +
                   '<div class="tx-title">' + escapeHtml(title) + '</div>' +
                   '<div class="tx-meta">' + escapeHtml(meta) + '</div>' +
                 '</div>' +
+                '<span class="tx-amount ' + (isInc ? 'income' : 'expense') + ' tabular-nums" style="flex-shrink:0;">' + (isInc ? '+' : '-') + formatMoney(r.amount) + '</span>' +
               '</div>' +
-              '<div class="tx-right">' +
-                '<span class="tx-amount ' + (isInc ? 'income' : 'expense') + ' tabular-nums">' + (isInc ? '+' : '-') + formatMoney(r.amount) + '</span>' +
-                '<button type="button" class="btn-secondary" data-rec-log="' + escapeHtml(r.id) + '" style="min-height:44px; padding:0 10px; font-size:0.75rem;">Log</button>' +
-                '<button type="button" class="tx-action-btn del-btn" data-rec-del="' + escapeHtml(r.id) + '" aria-label="Delete recurring">' +
+              '<div class="stack-card-foot" style="justify-content:flex-end;">' +
+                '<button type="button" class="btn-secondary" data-rec-log="' + escapeHtml(r.id) + '" style="min-height:38px; padding:0 14px; font-size:0.8125rem;">Log now</button>' +
+                '<button type="button" class="tx-action-btn del-btn" data-rec-del="' + escapeHtml(r.id) + '" aria-label="Delete recurring" style="width:38px; height:38px; min-width:38px; min-height:38px;">' +
                   '<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>' +
                 '</button>' +
               '</div>' +
@@ -5981,18 +6044,16 @@
           }
 
           return (
-            '<div class="tx-item" style="flex-direction: column; align-items: stretch; gap: 8px;">' +
-              '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">' +
-                '<div>' +
+            '<div class="stack-card-item">' +
+              '<div class="stack-card-head">' +
+                '<div class="tx-info">' +
                   '<div class="tx-title">' + escapeHtml(title) + '</div>' +
                   '<div class="tx-meta">' + escapeHtml(periodText + (isAllWallets ? ' · All wallets' : '')) + ' · ' + formatMoney(prog.spent) + ' of ' + formatMoney(b.amount) + '</div>' +
                 '</div>' +
-                '<div style="display:flex; align-items:center; gap:8px;">' +
-                  '<span class="tabular-nums" style="font-size:12px; font-weight: 700; color:' + statusColor + ';">' + escapeHtml(statusText) + '</span>' +
-                  '<button type="button" class="text-btn" data-edit-budget="' + escapeHtml(b.id) + '">Edit</button>' +
-                '</div>' +
+                '<button type="button" class="text-btn" data-edit-budget="' + escapeHtml(b.id) + '" style="flex-shrink:0;">Edit</button>' +
               '</div>' +
               '<div class="progress-track"><div class="progress-fill" style="width:' + Math.min(prog.pct, 100).toFixed(1) + '%; background:' + statusColor + ';"></div></div>' +
+              '<div class="tabular-nums" style="font-size:0.8125rem; font-weight:700; color:' + statusColor + ';">' + escapeHtml(statusText) + '</div>' +
             '</div>'
           );
         }).join('');
@@ -6022,7 +6083,7 @@
           existing = budgets.find(function (b) { return b.target === preselectTarget && (!b.wallet || b.wallet === 'all'); }) || null;
         }
 
-        const catOpts = ['<option value="overall">Overall (all spending)</option>'].concat(
+        const catOpts = ['<option value="overall">All categories</option>'].concat(
           activeCats.map(function (c) {
             return '<option value="' + escapeHtml(c.id) + '">' + escapeHtml((c.emoji ? c.emoji + ' ' : '') + c.label) + '</option>';
           })
@@ -6849,8 +6910,7 @@
           if (!input || !btn) return;
           const val = parseFloat(input.value);
           const hasAmt = isFinite(val) && val > 0;
-          const hasCat = Boolean(isInc ? state.selectedIncomeCategory : state.selectedCategory);
-          btn.disabled = !(hasAmt && hasCat);
+          btn.disabled = !hasAmt;
           if (state.kbActiveType === txType) {
             const kbBtn = document.getElementById('kb-add-bar-btn');
             const kbHint = document.getElementById('kb-add-bar-hint');
@@ -7225,21 +7285,11 @@
             amountEl.focus();
             return;
           }
-          if (!state.selectedCategory) {
-            if (getActiveCategories('expense').length === 0) {
-              showToast('Add a category first');
-              openCategoryFormModal(null, 'expense');
-            } else {
-              showToast('Pick a category first');
-            }
-            return;
-          }
-
           const newExp = sanitizeExpense({
             id: generateId(),
             type: 'expense',
             amount: amount,
-            category: state.selectedCategory,
+            category: state.selectedCategory || 'uncategorized',
             wallet: (document.getElementById('exp-wallet-select') || {}).value || 'cash',
             note: noteEl.value,
             date: dateEl.value || getTodayStr(),
@@ -7278,21 +7328,11 @@
             amountEl.focus();
             return;
           }
-          if (!state.selectedIncomeCategory) {
-            if (getActiveCategories('income').length === 0) {
-              showToast('Add an income category first');
-              openCategoryFormModal(null, 'income');
-            } else {
-              showToast('Pick a category first');
-            }
-            return;
-          }
-
           const newInc = sanitizeExpense({
             id: generateId(),
             type: 'income',
             amount: amount,
-            category: state.selectedIncomeCategory,
+            category: state.selectedIncomeCategory || 'inc_uncategorized',
             wallet: (document.getElementById('inc-wallet-select') || {}).value || 'cash',
             note: noteEl.value,
             date: dateEl.value || getTodayStr(),
@@ -7572,7 +7612,7 @@
             }
             if (saveBtn) {
               const v = parseFloat(amt);
-              saveBtn.disabled = !(isFinite(v) && v > 0 && (isInc ? state.selectedIncomeCategory : state.selectedCategory));
+              saveBtn.disabled = !(isFinite(v) && v > 0);
             }
           });
         });
