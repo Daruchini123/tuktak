@@ -225,6 +225,8 @@
     .seg-3 { display: grid; gap: 4px; padding: 4px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 14px; grid-template-columns: 1fr 1fr 1fr; }
     .seg-opt-btn { min-height: 44px; border-radius: 7px; font-size: 0.8125rem; font-weight: 700; color: var(--text-muted); }
     .seg-opt-btn.active { background: var(--surface); color: var(--accent); border: 1px solid var(--border); }
+    .seg-opt-btn[data-due-dir="borrowed"].active { color: var(--danger); }
+    .seg-opt-btn[data-rec-type="expense"].active { color: var(--danger); }
     .btn-primary { width: 100%; min-height: 48px; padding: 12px 16px; border-radius: var(--radius); background: var(--accent); color: var(--accent-text); font-size: 1rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
     .btn-primary:hover { opacity: 0.92; }
     .btn-secondary { min-height: 44px; padding: 10px 14px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border); color: var(--text); font-size: 0.875rem; font-weight: 500; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
@@ -484,6 +486,12 @@
     .ov-filters-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
     .ov-filters-row .field-select { width: 100%; min-height: 44px; padding: 0 34px 0 12px !important; border-radius: var(--radius); background-color: var(--input-bg); border: 1px solid var(--border); font-size: 0.875rem; font-weight: 500; }
     .ov-filters-row .field-select:focus { border-color: var(--accent); background-color: var(--surface); }
+    [data-privacy="on"] .hero-balance-val { color: var(--text) !important; }
+    [data-privacy="on"] .hero-stat-val { color: var(--text) !important; }
+    [data-privacy="on"] .overview-net-val { color: var(--text) !important; }
+    [data-privacy="on"] .tx-amount { color: var(--text) !important; }
+    [data-privacy="on"] .due-amt { color: var(--text) !important; }
+    [data-privacy="on"] .budget-remaining { color: var(--text) !important; }
     .hidden { display: none !important; }
     .settings-sub-panel { display: block; }
     .account-card { margin-bottom: 16px; }
@@ -637,16 +645,16 @@
       <div class="hero-main-grid">
         <div class="hero-balance-col">
           <div id="hero-primary-label" class="hero-balance-lbl">Balance</div>
-          <div id="val-month" class="hero-balance-val tabular-nums">৳0</div>
+          <div id="val-month" class="hero-balance-val tabular-nums">৳••••</div>
         </div>
         <div class="hero-side-cols">
           <div class="hero-stat-col">
-            <span class="hero-stat-lbl">Income</span>
-            <span id="val-hero-income" class="hero-stat-val income-val tabular-nums">৳0</span>
+            <span class="hero-stat-lbl">Spent</span>
+            <span id="val-hero-spent" class="hero-stat-val spent-val tabular-nums">৳••••</span>
           </div>
           <div class="hero-stat-col">
-            <span class="hero-stat-lbl">Spent</span>
-            <span id="val-hero-spent" class="hero-stat-val spent-val tabular-nums">৳0</span>
+            <span class="hero-stat-lbl">Income</span>
+            <span id="val-hero-income" class="hero-stat-val income-val tabular-nums">৳••••</span>
           </div>
         </div>
       </div>
@@ -1176,12 +1184,12 @@
                   <div id="acct-avatar-initials" class="profile-avatar-fallback">U</div>
                   <div style="min-width: 0; flex: 1;">
                     <div id="acct-user-name" class="profile-name">User</div>
-                    <div id="acct-user-email" class="profile-email">user@example.com</div>
+                    <div id="acct-user-email" class="profile-email">user@gmail.com</div>
                   </div>
                 </div>
                 <div class="profile-actions-row">
-                  <button type="button" id="btn-switch-acct" class="btn-secondary" style="min-height: 40px; font-size: 0.875rem;">Switch</button>
                   <button type="button" id="btn-logout" class="btn-danger-outline" style="min-height: 40px; font-size: 0.875rem;">Log Out</button>
+                  <button type="button" id="btn-switch-acct" class="btn-secondary" style="min-height: 40px; font-size: 0.875rem;">Switch</button>
                 </div>
               </div>
             </div>
@@ -1266,12 +1274,12 @@
           <div class="section-stack">
             <div class="mini-summary-grid">
               <div class="mini-stat-box">
-                <div class="mini-stat-lbl">You're owed (Lent)</div>
-                <div id="dues-total-lent" class="mini-stat-val tabular-nums due-amt" style="color:var(--accent);">৳0</div>
-              </div>
-              <div class="mini-stat-box">
                 <div class="mini-stat-lbl">You owe (Borrowed)</div>
                 <div id="dues-total-borrowed" class="mini-stat-val tabular-nums due-amt" style="color:var(--danger);">৳0</div>
+              </div>
+              <div class="mini-stat-box">
+                <div class="mini-stat-lbl">You're owed (Lent)</div>
+                <div id="dues-total-lent" class="mini-stat-val tabular-nums due-amt" style="color:var(--accent);">৳0</div>
               </div>
             </div>
 
@@ -1279,8 +1287,8 @@
               <h3 class="card-title" style="font-size:1rem; margin-bottom:10px;">Add Due</h3>
               <form id="due-form" novalidate>
                 <div class="seg-2" id="due-dir-seg" role="radiogroup" aria-label="Due direction">
-                  <button type="button" class="seg-opt-btn active" data-due-dir="lent">I lent</button>
-                  <button type="button" class="seg-opt-btn" data-due-dir="borrowed">I borrowed</button>
+                  <button type="button" class="seg-opt-btn active" data-due-dir="borrowed">I borrowed</button>
+                  <button type="button" class="seg-opt-btn" data-due-dir="lent">I lent</button>
                 </div>
                 <div class="two-col form-group">
                   <div>
@@ -1682,12 +1690,12 @@
       <form id="auth-form" novalidate>
         <div id="auth-name-group" class="form-group hidden">
           <label for="auth-name" class="form-label">Your Name</label>
-          <input id="auth-name" class="field-input" type="text" maxlength="40" placeholder="e.g. Mubassir" autocomplete="name" />
+          <input id="auth-name" class="field-input" type="text" maxlength="40" placeholder="e.g. User" autocomplete="name" />
         </div>
 
         <div class="form-group">
           <label for="auth-email" class="form-label">Email Address (Required)</label>
-          <input id="auth-email" class="field-input" type="email" maxlength="80" placeholder="you@gmail.com" autocomplete="email" required />
+          <input id="auth-email" class="field-input" type="email" maxlength="80" placeholder="user@gmail.com" autocomplete="email" required />
         </div>
 
         <div class="form-group">
@@ -1708,7 +1716,7 @@
         <div class="form-group">
           <label for="forgot-email" class="form-label">Account Email Address</label>
           <div class="inline-input-row" style="margin-top: 0;">
-            <input id="forgot-email" class="field-input" type="email" maxlength="80" placeholder="you@gmail.com" autocomplete="email" />
+            <input id="forgot-email" class="field-input" type="email" maxlength="80" placeholder="user@gmail.com" autocomplete="email" />
             <button type="button" id="btn-forgot-lookup" class="btn-secondary" style="flex-shrink: 0;">Find</button>
           </div>
         </div>
@@ -2858,8 +2866,8 @@
         overviewPeriod: 'month',
         overviewYear: new Date().getFullYear(),
         overviewMonth: new Date().getMonth(),
-        dueDir: 'lent',
-        privacyHidden: false,
+        dueDir: 'borrowed',
+        privacyHidden: true,
         recType: 'expense',
         highlightedCat: null,
         searchQuery: '',
@@ -3321,7 +3329,7 @@
         const password = document.getElementById('auth-password').value;
 
         if (!isValidEmail(emailKey)) {
-          showAuthError('Please enter a valid email address (e.g. you@gmail.com).');
+          showAuthError('Please enter a valid email address (e.g. user@gmail.com).');
           return;
         }
         if (!password || password.length < 4) {
@@ -3485,7 +3493,7 @@
         const emailRaw = document.getElementById('forgot-email').value.trim();
         const emailKey = emailRaw.toLowerCase();
         if (!isValidEmail(emailKey)) {
-          showAuthError('Enter a valid email address (e.g. you@gmail.com).');
+          showAuthError('Enter a valid email address (e.g. user@gmail.com).');
           return;
         }
 
@@ -4790,6 +4798,7 @@
       /* ---------------- 6-Feature Helpers: Privacy, Notes, Wallets, Dues, Recurring ---------------- */
       function applyPrivacyBlur(enabled, rerender) {
         state.privacyHidden = Boolean(enabled);
+        document.documentElement.setAttribute('data-privacy', state.privacyHidden ? 'on' : 'off');
         const btn = document.getElementById('header-privacy-btn');
         const openI = document.getElementById('header-icon-eye-open');
         const offI = document.getElementById('header-icon-eye-off');
@@ -5129,15 +5138,15 @@
         const primaryLbl = document.getElementById('hero-primary-label');
         if (flow.income <= 0) {
           if (primaryLbl) primaryLbl.textContent = 'Spent';
-          primaryVal.textContent = (flow.spent > 0 ? '-' : '') + formatMoney(flow.spent);
-          primaryVal.classList.toggle('negative', flow.spent > 0);
+          primaryVal.textContent = (!state.privacyHidden && flow.spent > 0 ? '-' : '') + formatMoney(flow.spent);
+          primaryVal.classList.toggle('negative', !state.privacyHidden && flow.spent > 0);
         } else {
           if (primaryLbl) primaryLbl.textContent = 'Balance';
           primaryVal.textContent = formatSignedNet(flow.net);
-          primaryVal.classList.toggle('negative', flow.spent > flow.income);
+          primaryVal.classList.toggle('negative', !state.privacyHidden && flow.spent > flow.income);
         }
-        if (incEl) incEl.textContent = (flow.income > 0 ? '+' : '') + formatMoney(flow.income);
-        if (spentEl) spentEl.textContent = (flow.spent > 0 ? '-' : '') + formatMoney(flow.spent);
+        if (incEl) incEl.textContent = (!state.privacyHidden && flow.income > 0 ? '+' : '') + formatMoney(flow.income);
+        if (spentEl) spentEl.textContent = (!state.privacyHidden && flow.spent > 0 ? '-' : '') + formatMoney(flow.spent);
 
         // Show budget bar ONLY if an Overall budget exists; otherwise show no budget row at all
         if (overall && budgetBlock) {
@@ -6918,7 +6927,7 @@
               kbBtn.disabled = btn.disabled;
               kbBtn.textContent = isInc ? 'Add income' : 'Add expense';
             }
-            if (kbHint) kbHint.textContent = !hasCat ? 'Pick a category' : (isInc ? 'Ready to add income' : 'Ready to add expense');
+            if (kbHint) kbHint.textContent = isInc ? 'Ready to add income' : 'Ready to add expense';
           }
         }
 
@@ -7602,17 +7611,19 @@
           wrap.addEventListener('click', function (e) {
             const btn = e.target.closest('[data-quick-amt]');
             if (!btn) return;
-            const amt = btn.getAttribute('data-quick-amt');
+            const addAmt = parseFloat(btn.getAttribute('data-quick-amt'));
+            if (!isFinite(addAmt) || addAmt <= 0) return;
             const isInc = btn.getAttribute('data-quick-type') === 'income';
             const inputEl = document.getElementById(isInc ? 'inc-input-amount' : 'input-amount');
             const saveBtn = document.getElementById(isInc ? 'btn-save-income' : 'btn-save-expense');
+            const cur = inputEl ? parseFloat(inputEl.value) : 0;
+            const nextVal = Math.round(((isFinite(cur) && cur > 0 ? cur : 0) + addAmt) * 100) / 100;
             if (inputEl) {
-              inputEl.value = amt;
+              inputEl.value = String(nextVal);
               inputEl.dispatchEvent(new Event('input', { bubbles: true }));
             }
             if (saveBtn) {
-              const v = parseFloat(amt);
-              saveBtn.disabled = !(isFinite(v) && v > 0);
+              saveBtn.disabled = !(isFinite(nextVal) && nextVal > 0);
             }
           });
         });
@@ -8756,7 +8767,7 @@
         syncDateButtonLabels();
         populateWalletDropdowns();
         try {
-          if (localStorage.getItem('tuktak_privacy_blur_v1') === '1') applyPrivacyBlur(true);
+          applyPrivacyBlur(true);
         } catch (e) {}
         renderCategoryChips();
         const isTouch = Boolean(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
