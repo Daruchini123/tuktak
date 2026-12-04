@@ -435,13 +435,15 @@
     .ap-notice { margin-top: 8px; font-size: 0.8125rem; color: var(--warn); }
     .seg-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 4px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); }
     .amount-action-row { display: flex; align-items: center; gap: 6px; }
-    .amount-box-compact { display: flex; align-items: center; gap: 4px; flex: 1; min-width: 0; min-height: 48px; padding: 0 6px 0 12px; border-radius: 12px; background: var(--input-bg); border: 1px solid transparent; }
+    .amount-box-compact { display: flex; align-items: center; gap: 2px; flex: 1; min-width: 0; min-height: 48px; padding: 0 4px 0 10px; border-radius: 12px; background: var(--input-bg); border: 1px solid transparent; }
     .amount-box-compact:focus-within { border-color: var(--accent); background: var(--surface); }
-    .amount-box-compact .currency-prefix { font-size: 1.25rem; font-weight: 700; color: var(--text-muted); flex-shrink: 0; }
-    .amount-box-compact .amount-input { width: 100%; min-width: 0; font-size: 1.625rem; font-weight: 700; text-align: left; background: transparent; border: none; outline: none; color: var(--text); padding: 4px 0; }
-    .calc-inline-btn { width: 48px; height: 48px; border-radius: 12px; background: var(--input-bg); color: var(--text); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .amount-box-compact .currency-prefix { font-size: 1.2rem; font-weight: 700; color: var(--text-muted); flex-shrink: 0; }
+    .amount-box-compact .amount-input { width: 100%; min-width: 0; font-size: 1.5rem; font-weight: 700; text-align: left; background: transparent; border: none; outline: none; color: var(--text); padding: 4px 2px; }
+    .amount-box-compact .amount-mini-btn { width: 34px; height: 38px; }
+    .amount-box-compact .amount-mini-btn:disabled { opacity: 0.32; cursor: default; pointer-events: none; }
+    .calc-inline-btn { width: 44px; height: 48px; border-radius: 12px; background: var(--input-bg); color: var(--text); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .calc-inline-btn:hover { background: var(--surface-hover); }
-    .add-inline-btn { width: auto !important; min-height: 48px; padding: 0 18px; border-radius: 12px; font-size: 0.9375rem; font-weight: 700; flex-shrink: 0; white-space: nowrap; }
+    .add-inline-btn { width: auto !important; min-height: 48px; padding: 0 14px; border-radius: 12px; font-size: 0.9375rem; font-weight: 700; flex-shrink: 0; white-space: nowrap; }
     .date-trigger-btn { min-height: 44px; padding: 0 12px; border-radius: var(--radius-pill); background: var(--input-bg); border: 1px solid transparent; color: var(--text); font-size: 0.8125rem; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; white-space: nowrap; margin-left: auto; }
     .date-trigger-btn:hover { background: var(--surface-hover); }
     .date-trigger-btn:focus-visible { border-color: var(--accent); }
@@ -572,6 +574,8 @@
     .hero-saving-left.warn { color: var(--danger); }
     .hero-saving-left.muted { color: var(--text); }
     .hero-saving-right { color: var(--text-muted); font-variant-numeric: tabular-nums; font-weight: 500; }
+    .hero-balance-col, .hero-stat-col { min-width: 0; }
+    .hero-balance-val, .hero-stat-val { max-width: 100%; overflow-wrap: break-word; }
     .ov-cal-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; font-size: 0.8125rem; color: var(--text-muted); font-weight: 600; margin-bottom: 6px; }
     .ov-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
     .ov-cal-cell { min-height: 46px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 3px 2px; cursor: pointer; color: var(--text); }
@@ -832,7 +836,7 @@
                 required
                 aria-label="Expense amount"
               />
-              <button type="button" class="amount-mini-btn hidden" id="btn-undo-amount" aria-label="Revert last amount"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3"/></svg></button>
+              <button type="button" class="amount-mini-btn" id="btn-undo-amount" disabled aria-label="Revert last amount"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3"/></svg></button>
               <button type="button" class="amount-mini-btn" id="btn-clear-amount" aria-label="Clear amount">
                 <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
               </button>
@@ -904,7 +908,7 @@
                   required
                   aria-label="Income amount"
                 />
-                <button type="button" class="amount-mini-btn hidden" id="inc-btn-undo-amount" aria-label="Revert last income amount"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3"/></svg></button>
+                <button type="button" class="amount-mini-btn" id="inc-btn-undo-amount" disabled aria-label="Revert last income amount"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3"/></svg></button>
                 <button type="button" class="amount-mini-btn" id="inc-btn-clear-amount" aria-label="Clear income amount">
                   <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
@@ -3939,10 +3943,18 @@
         } catch (err) {}
       }
 
+      const MAX_AMOUNT = 999999999;
+
+      function clampSafeAmount(val) {
+        const n = Number(val);
+        if (!isFinite(n) || n <= 0) return 0;
+        return Math.min(MAX_AMOUNT, Math.round(n * 100) / 100);
+      }
+
       function sanitizeExpense(item) {
         if (!item || typeof item !== 'object') return null;
-        const amount = Number(item.amount);
-        if (!isFinite(amount) || amount <= 0) return null;
+        const amount = clampSafeAmount(item.amount);
+        if (amount <= 0) return null;
         const txType = item.type === 'income' ? 'income' : (item.type === 'transfer' ? 'transfer' : 'expense');
         const dateStr = typeof item.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item.date)
           ? item.date
@@ -4772,13 +4784,17 @@
       }
 
       function formatGroupedNumber(num, maxFrac, minFrac) {
-        const val = Number(num) || 0;
+        const raw = Number(num);
+        const val = isFinite(raw) ? raw : 0;
         const neg = val < 0;
         const abs = Math.abs(val);
+        if (abs >= 1e12) {
+          return (neg ? '-' : '') + (abs / 1e12).toFixed(2) + 'T';
+        }
         const nf = state.settings.numberFormat || defaultNumberFormatForCurrency(state.settings.currency);
         const fixed = (minFrac > 0)
           ? abs.toFixed(maxFrac)
-          : (Number.isInteger(abs) ? String(abs) : String(Math.round(abs * 100) / 100));
+          : (Number.isInteger(abs) ? abs.toFixed(0) : (Math.round(abs * 100) / 100).toFixed(2).replace(/\.?0+$/, ''));
         const parts = fixed.split('.');
         let intPart = parts[0];
         if (nf === 'south_asian') {
@@ -7942,7 +7958,7 @@
       }
 
       function niceChartCeil(val) {
-        if (val <= 0) return 0;
+        if (!isFinite(val) || val <= 0) return 0;
         const mag = Math.pow(10, Math.floor(Math.log10(val)));
         const norm = val / mag;
         let step = 10;
@@ -9462,12 +9478,42 @@
           }
         });
 
+        // Global numeric input spam protection (block scientific notation & clamp extreme values)
+        document.addEventListener('keydown', function (e) {
+          const el = e.target;
+          if (!el || el.tagName !== 'INPUT' || el.type !== 'number') return;
+          if (e.key === 'e' || e.key === 'E' || e.key === '+' || e.key === '-') {
+            e.preventDefault();
+          }
+        });
+        document.addEventListener('input', function (e) {
+          const el = e.target;
+          if (!el || el.tagName !== 'INPUT' || el.type !== 'number') return;
+          if (el.id === 'split-count') return;
+          const v = String(el.value || '');
+          if (!v) return;
+          const num = parseFloat(v);
+          if (!isFinite(num) || num < 0) {
+            el.value = '';
+            return;
+          }
+          if (num > MAX_AMOUNT) {
+            el.value = String(MAX_AMOUNT);
+            showToast('Max amount is ' + formatMoneyRaw(MAX_AMOUNT));
+            return;
+          }
+          const dotIdx = v.indexOf('.');
+          if (dotIdx !== -1 && v.length - dotIdx - 1 > 2) {
+            el.value = v.slice(0, dotIdx + 3);
+          }
+        }, true);
+
         // Quick-amount chip taps + step-by-step Revert button on Expense & Income forms
         function syncAmountUndoBtn(txType) {
           const isInc = txType === 'income';
           const btn = document.getElementById(isInc ? 'inc-btn-undo-amount' : 'btn-undo-amount');
           const stack = (state.amountUndoStack && state.amountUndoStack[txType]) || [];
-          if (btn) btn.classList.toggle('hidden', stack.length === 0);
+          if (btn) { btn.disabled = stack.length === 0; btn.classList.remove('hidden'); }
         }
         function resetAmountUndoStack(txType) {
           if (state.amountUndoStack && state.amountUndoStack[txType]) {
@@ -9489,7 +9535,13 @@
             const saveBtn = document.getElementById(isInc ? 'btn-save-income' : 'btn-save-expense');
             const prevRaw = inputEl ? inputEl.value : '';
             const cur = parseFloat(prevRaw);
-            const nextVal = Math.round(((isFinite(cur) && cur > 0 ? cur : 0) + addAmt) * 100) / 100;
+            const rawNext = Math.round(((isFinite(cur) && cur > 0 ? cur : 0) + addAmt) * 100) / 100;
+            if (!isFinite(rawNext) || rawNext > MAX_AMOUNT) {
+              showToast('Max amount limit reached');
+              return;
+            }
+            const nextVal = rawNext;
+            if (state.amountUndoStack[txType].length >= 50) state.amountUndoStack[txType].shift();
             state.amountUndoStack[txType].push(prevRaw);
             if (inputEl) {
               inputEl.value = String(nextVal);
