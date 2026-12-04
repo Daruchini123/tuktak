@@ -566,6 +566,12 @@
     .ev-chip-select { width: 100%; margin-top: 8px; }
     .ev-check-row { display: flex; align-items: center; gap: 8px; font-size: 0.8125rem; color: var(--text-secondary); cursor: pointer; margin-bottom: 12px; }
     .ev-check-row input { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; flex-shrink: 0; }
+    .hero-saving-strip { margin-top: 10px; padding: 8px 10px; border-radius: 10px; background: var(--input-bg); border: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 0.8125rem; cursor: pointer; }
+    .hero-saving-strip:hover { border-color: var(--border-strong); }
+    .hero-saving-left { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--income); font-variant-numeric: tabular-nums; }
+    .hero-saving-left.warn { color: var(--danger); }
+    .hero-saving-left.muted { color: var(--text); }
+    .hero-saving-right { color: var(--text-muted); font-variant-numeric: tabular-nums; font-weight: 500; }
     .ov-cal-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; font-size: 0.8125rem; color: var(--text-muted); font-weight: 600; margin-bottom: 6px; }
     .ov-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
     .ov-cal-cell { min-height: 46px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 3px 2px; cursor: pointer; color: var(--text); }
@@ -744,6 +750,11 @@
             <span id="val-hero-income" class="hero-stat-val income-val tabular-nums">৳••••</span>
           </div>
         </div>
+      </div>
+
+      <div id="hero-saving-strip" class="hero-saving-strip hidden" role="button" tabindex="0" aria-label="Edit fixed monthly saving">
+        <span id="hero-saving-left" class="hero-saving-left"></span>
+        <span id="hero-saving-right" class="hero-saving-right"></span>
       </div>
 
       <div id="hero-budget-block" class="hero-budget-block hidden">
@@ -1683,6 +1694,19 @@
 
         <!-- SUB-VIEW: BUDGETS -->
         <div id="settings-sub-budgets" class="settings-sub-panel hidden">
+          <div class="card" id="fixed-saving-card" style="margin-bottom: 14px;">
+            <div class="card-header" style="margin-bottom: 10px;">
+              <div>
+                <h3 class="card-title" style="font-size: 1rem;">Fixed Monthly Saving</h3>
+                <p class="card-subtitle">Set aside a fixed amount every month first—your Balance shows what is safe to spend</p>
+              </div>
+            </div>
+            <form id="fixed-saving-form" novalidate style="display:flex; gap:8px; align-items:center;">
+              <input id="fixed-saving-input" class="field-input tabular-nums" type="number" inputmode="decimal" step="any" min="0" placeholder="e.g. 5000 (0 to disable)" aria-label="Fixed monthly saving amount" style="flex:1;" />
+              <button type="submit" class="btn-primary" style="width:auto; min-height:44px; padding:0 16px;">Save</button>
+            </form>
+          </div>
+
           <div class="card">
             <div class="card-header" style="margin-bottom: 12px;">
               <p class="card-subtitle">Optional overall or per-category spending limits</p>
@@ -3171,6 +3195,7 @@
           budgets: [],
           eventBudgets: [],
           activeEventId: '',
+          fixedMonthlySaving: 0,
           theme: getSystemTheme(),
           themeManual: false,
           appearance: ap,
@@ -3439,6 +3464,8 @@
         state.settings.templates = sanitizeTemplatesList(parsed.templates);
         state.settings.eventBudgets = sanitizeEventBudgetsList(parsed.eventBudgets);
         state.settings.activeEventId = typeof parsed.activeEventId === 'string' ? parsed.activeEventId : '';
+        const fms = Number(parsed.fixedMonthlySaving);
+        state.settings.fixedMonthlySaving = (isFinite(fms) && fms > 0) ? Math.round(fms * 100) / 100 : 0;
         state.settings.appLock = sanitizeAppLock(parsed.appLock);
         state.settings.budgets = migrateLegacyBudget(parsed);
         state.settings.calcHistory = sanitizeCalcHistoryList(parsed.calcHistory);
@@ -5895,14 +5922,38 @@
 
         const flow = computeFlowTotals(hp, state.settings.heroCustomStart, state.settings.heroCustomEnd);
         const primaryLbl = document.getElementById('hero-primary-label');
-        if (flow.income <= 0) {
-          if (primaryLbl) primaryLbl.textContent = 'Spent';
-          primaryVal.textContent = (!state.privacyHidden && flow.spent > 0 ? '-' : '') + formatMoney(flow.spent);
-          primaryVal.classList.toggle('negative', !state.privacyHidden && flow.spent > 0);
-        } else {
-          if (primaryLbl) primaryLbl.textContent = 'Balance';
-          primaryVal.textContent = formatSignedNet(flow.net);
-          primaryVal.classList.toggle('negative', !state.privacyHidden && flow.spent > flow.income);
+        const fixedSave = hp === 'month' ? Math.max(0, Number(state.settings.fixedMonthlySaving) || 0) : 0;
+        const applyFixedSave = fixedSave > 0 && flow.income > 0;
+        const displayBalance = applyFixedSave ? (flow.net - fixedSave) : flow.net;
+
+        if (primaryLbl) primaryLbl.textContent = applyFixedSave ? t('Safe Balance') : t('Balance');
+        primaryVal.textContent = formatSignedNet(displayBalance);
+        primaryVal.classList.toggle('negative', !state.privacyHidden && displayBalance < 0);
+
+        const savStrip = document.getElementById('hero-saving-strip');
+        const savLeft = document.getElementById('hero-saving-left');
+        const savRight = document.getElementById('hero-saving-right');
+        if (savStrip && savLeft && savRight) {
+          if (fixedSave > 0) {
+            savStrip.classList.remove('hidden');
+            const isPriv = Boolean(state.privacyHidden);
+            const dipping = applyFixedSave && displayBalance < 0;
+            savLeft.className = 'hero-saving-left' + (isPriv ? ' muted' : (dipping ? ' warn' : ''));
+            if (!applyFixedSave) {
+              savLeft.textContent = t('Fixed saving') + ': ' + formatMoney(fixedSave);
+              savRight.textContent = t('Locks once income is added');
+            } else if (dipping) {
+              savLeft.textContent = t('Dipping into saving') + ' (' + formatMoney(fixedSave) + ')';
+              savRight.textContent = formatMoney(Math.abs(displayBalance)) + ' ' + t('short');
+            } else {
+              const daysLeft = getDaysLeftInPeriod('month');
+              const perDay = daysLeft > 0 ? displayBalance / daysLeft : displayBalance;
+              savLeft.textContent = t('Fixed saving') + ': ' + formatMoney(fixedSave);
+              savRight.textContent = formatMoney(perDay) + '/' + t('day') + ' ' + t('left');
+            }
+          } else {
+            savStrip.classList.add('hidden');
+          }
         }
         if (incEl) incEl.textContent = (!state.privacyHidden && flow.income > 0 ? '+' : '') + formatMoney(flow.income);
         if (spentEl) spentEl.textContent = (!state.privacyHidden && flow.spent > 0 ? '-' : '') + formatMoney(flow.spent);
@@ -6802,6 +6853,8 @@
          FLEXIBLE BUDGETS MANAGEMENT
          ------------------------------------------------------------------- */
       function renderSettingsBudgets() {
+        const fsIn = document.getElementById('fixed-saving-input');
+        if (fsIn) fsIn.value = (Number(state.settings.fixedMonthlySaving) || 0) > 0 ? String(state.settings.fixedMonthlySaving) : '';
         const listEl = document.getElementById('settings-budgets-list');
         const emptyEl = document.getElementById('settings-budgets-empty');
         if (!listEl || !emptyEl) return;
@@ -7600,6 +7653,12 @@
         'Event': 'ইভেন্ট',
         'Spending': 'চলছে',
         'Exit': 'বন্ধ',
+        'Fixed Monthly Saving': 'মাসিক নির্দিষ্ট সঞ্চয়',
+        'Safe Balance': 'খরচযোগ্য ব্যালেন্স',
+        'Fixed saving': 'নির্দিষ্ট সঞ্চয়',
+        'Dipping into saving': 'সঞ্চয় থেকে খরচ হচ্ছে',
+        'Locks once income is added': 'আয় যোগ হলেই আলাদা হবে',
+        'short': 'কম',
         'Spending Calendar': 'খরচের ক্যালেন্ডার'
       };
 
@@ -9954,6 +10013,29 @@
           });
         }
 
+        const fixedSavForm = document.getElementById('fixed-saving-form');
+        if (fixedSavForm) {
+          fixedSavForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            const inp = document.getElementById('fixed-saving-input');
+            const raw = inp ? parseFloat(inp.value) : 0;
+            const val = (isFinite(raw) && raw > 0) ? Math.round(raw * 100) / 100 : 0;
+            state.settings.fixedMonthlySaving = val;
+            saveSettings();
+            renderAll();
+            showToast(val > 0 ? ('Fixed monthly saving set to ' + formatMoney(val)) : 'Fixed monthly saving turned off');
+          });
+        }
+        const heroSavStrip = document.getElementById('hero-saving-strip');
+        if (heroSavStrip) {
+          heroSavStrip.addEventListener('click', function () {
+            switchTab('settings');
+            openSettingsSubView('budgets');
+            const inp = document.getElementById('fixed-saving-input');
+            if (inp) setTimeout(function () { inp.focus(); }, 60);
+          });
+        }
+
         const histEvChip = document.getElementById('history-event-chip');
         if (histEvChip) {
           histEvChip.addEventListener('click', function () {
@@ -10866,6 +10948,8 @@
             state.settings.templates = sanitizeTemplatesList(st.templates);
                 state.settings.eventBudgets = sanitizeEventBudgetsList(st.eventBudgets);
                 state.settings.activeEventId = typeof st.activeEventId === 'string' ? st.activeEventId : '';
+            const rfms = Number(st.fixedMonthlySaving);
+            state.settings.fixedMonthlySaving = (isFinite(rfms) && rfms > 0) ? Math.round(rfms * 100) / 100 : 0;
             if (st.appLock) state.settings.appLock = sanitizeAppLock(st.appLock);
             state.settings.appearance = sanitizeAppearance(st.appearance, st);
             applyAppearance();
